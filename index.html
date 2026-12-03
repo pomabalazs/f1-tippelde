@@ -55,6 +55,20 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .auth-switch-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
     .badge-live {
       display: inline-flex;
       align-items: center;
@@ -88,7 +102,7 @@
     .subtitle {
       color: var(--muted);
       font-size: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     label {
@@ -343,6 +357,27 @@
       line-height: 1.5;
     }
 
+    .empty-state {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .tip-detail-line {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .tip-detail-line strong {
+      color: var(--text);
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -353,6 +388,7 @@
       padding: 10px 8px;
       border-bottom: 1px solid var(--border);
       text-align: left;
+      vertical-align: top;
     }
 
     th {
@@ -382,14 +418,19 @@
   </style>
 </head>
 <body>
-  <!-- 1. Jelszavas belépő / fiók létrehozás -->
   <div id="loginScreen" class="login-screen">
     <div class="login-card">
       <div class="badge-live"><span class="dot"></span> F1 2026 • Élő Online Tippelde</div>
-      <h1>Belépés vagy új fiók</h1>
-      <p class="subtitle">
-        Új névnél automatikusan létrejön a fiókod a megadott jelszóval. Meglévő névnél a jelszavaddal tudsz visszalépni bármelyik eszközről.
+      <h1 id="authHeading">Bejelentkezés</h1>
+      <p id="authSubtitle" class="subtitle">
+        Lépj be a meglévő fiókodba a felhasználóneveddel és a jelszavaddal.
       </p>
+
+      <div class="auth-tabs">
+        <button type="button" id="authTabLogin" class="tab-btn active">Bejelentkezés</button>
+        <button type="button" id="authTabRegister" class="tab-btn">Regisztráció</button>
+      </div>
+
       <div class="form-row">
         <label for="usernameInput">Felhasználónév</label>
         <input id="usernameInput" type="text" maxlength="24" placeholder="pl. tifozi_26" autocomplete="username" />
@@ -398,12 +439,18 @@
         <label for="passwordInput">Jelszó (legalább 4 karakter)</label>
         <input id="passwordInput" type="password" maxlength="40" placeholder="••••" autocomplete="current-password" />
       </div>
-      <button id="joinBtn" class="btn btn-primary">Belépés / Fiók létrehozása</button>
+
+      <button id="joinBtn" class="btn btn-primary">Bejelentkezés</button>
       <div id="loginError" class="error-msg"></div>
+
+      <div class="auth-switch-footer">
+        <button type="button" id="toggleAuthModeBtn" class="btn btn-secondary btn-sm">
+          Még nincs fiókod? Regisztráció
+        </button>
+      </div>
     </div>
   </div>
 
-  <!-- 2. Fő alkalmazás -->
   <div id="appScreen" class="container hidden">
     <div class="topbar">
       <div>
@@ -421,10 +468,10 @@
       <button class="tab-btn active" data-tab="tipsTab">Időmérő & Futam Tippek</button>
       <button class="tab-btn" data-tab="rankingTab">Erősorrend, FP & Élő Oddsok</button>
       <button class="tab-btn" data-tab="leaderboardTab">Közös Ranglista & Eredmények</button>
+      <button class="tab-btn" data-tab="lastRaceTab">Legutóbbi futam</button>
       <button class="tab-btn" data-tab="rulesTab">Szabályzat</button>
     </div>
 
-    <!-- TAB 1: TIPPELÉS -->
     <section id="tipsTab" class="tab-content">
       <div class="grid-2">
         <div class="card">
@@ -446,7 +493,6 @@
             <button id="phaseRaceBtn" class="tab-btn btn-sm">Futam (Race) Tippek</button>
           </div>
 
-          <!-- Időmérő tippek -->
           <div id="qualiForm">
             <div class="form-row">
               <label for="qPoleSelect">Pole Pozíció (alap 25p × tippeléskori odds)</label>
@@ -469,7 +515,6 @@
             </div>
           </div>
 
-          <!-- Futam tippek -->
           <div id="raceForm" class="hidden">
             <div class="form-row">
               <label for="rP1Select">Futamgyőztes P1 (alap 35p × tippeléskori odds)</label>
@@ -519,13 +564,11 @@
           </button>
           <div id="tipStatusMsg" class="status-banner"></div>
 
-          <!-- Saját tippek visszanéző doboz -->
           <div class="picks-summary-box" id="myPicksOverview"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: ERŐSORREND, FP ÉS ÉLŐ ODDSOK -->
     <section id="rankingTab" class="tab-content hidden">
       <div class="card">
         <div class="card-title">
@@ -556,7 +599,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: RANGLISTA ÉS EREDMÉNYEK -->
     <section id="leaderboardTab" class="tab-content hidden">
       <div class="grid-2">
         <div class="card">
@@ -665,7 +707,16 @@
       </div>
     </section>
 
-    <!-- TAB 4: SZABÁLYZAT -->
+    <section id="lastRaceTab" class="tab-content hidden">
+      <div class="card">
+        <div class="card-title">
+          <span id="lastRaceHeading">Legutóbbi futam</span>
+          <span id="lastRaceBadge" class="pill pill-done"></span>
+        </div>
+        <div id="lastRaceContent"></div>
+      </div>
+    </section>
+
     <section id="rulesTab" class="tab-content hidden">
       <div class="grid-2">
         <div class="card">
@@ -674,7 +725,7 @@
           </div>
           <ul class="rules-list">
             <li>
-              <strong>Fiók és belépés:</strong> Új név megadásakor automatikusan létrejön a fiókod a választott (legalább 4 karakteres) jelszóval. Meglévő névvel ugyanazzal a jelszóval bármelyik eszközről vissza tudsz lépni.
+              <strong>Fiók és belépés:</strong> A <em>Regisztráció</em> fülön hozhatod létre a fiókodat egyedi felhasználónévvel és legalább 4 karakteres jelszóval, a <em>Bejelentkezés</em> fülön pedig bármelyik eszközről beléphetsz a meglévő adataiddal.
             </li>
             <li>
               <strong>Dinamikus élő oddsok (1.12x – 120.00x):</strong> Minden pilóta szorzója a szezonbeli pontszámából (a listavezetőtől való lemaradásából) és az aktuális erősorrendjéből (utolsó 5 futam súlyozott formája + szabadedzések) számolódik.
@@ -747,7 +798,6 @@
     </section>
   </div>
 
-  <!-- Firebase SDK (moduláris) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -832,6 +882,7 @@
 
     let state = {
       username: localStorage.getItem("f1_2026_user") || null,
+      authMode: "login",
       drivers: DEFAULT_DRIVERS,
       races: DEFAULT_RACES,
       players: {},
@@ -840,6 +891,25 @@
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function setAuthMode(mode) {
+      state.authMode = mode === "register" ? "register" : "login";
+      const isReg = state.authMode === "register";
+
+      $("authHeading").textContent = isReg ? "Regisztráció" : "Bejelentkezés";
+      $("authSubtitle").textContent = isReg
+        ? "Hozz létre új fiókot egyedi felhasználónévvel és legalább 4 karakteres jelszóval."
+        : "Lépj be a meglévő fiókodba a felhasználóneveddel és a jelszavaddal.";
+
+      $("authTabLogin").classList.toggle("active", !isReg);
+      $("authTabRegister").classList.toggle("active", isReg);
+      $("joinBtn").textContent = isReg ? "Regisztráció" : "Bejelentkezés";
+      $("passwordInput").setAttribute("autocomplete", isReg ? "new-password" : "current-password");
+      $("toggleAuthModeBtn").textContent = isReg
+        ? "Van már fiókod? Bejelentkezés"
+        : "Még nincs fiókod? Regisztráció";
+      $("loginError").textContent = "";
+    }
 
     function isAdmin() {
       return Boolean(state.username) && state.username.toLowerCase() === ADMIN_USERNAME.toLowerCase();
@@ -928,58 +998,150 @@
       return 0;
     }
 
+    function computeRacePointsForPlayer(player, race) {
+      if (!player || !player.predictions || !race || !race.done || !race.result) return 0;
+      const pred = player.predictions[race.round];
+      if (!pred) return 0;
+
+      let pts = 0;
+      const res = race.result;
+      const locked = pred.lockedOdds || {};
+
+      if (pred.quali?.pole && res.pole && pred.quali.pole === res.pole) {
+        pts += Math.round(25 * (locked.qualiPole || getLiveOdds(pred.quali.pole)));
+      }
+      if (pred.quali?.p2 && res.p2 && pred.quali.p2 === res.p2) {
+        pts += Math.round(18 * (locked.qualiP2 || getLiveOdds(pred.quali.p2)));
+      }
+      if (pred.quali?.p3 && res.p3 && pred.quali.p3 === res.p3) {
+        pts += Math.round(15 * (locked.qualiP3 || getLiveOdds(pred.quali.p3)));
+      }
+
+      if (pred.race?.p1 && res.p1 && pred.race.p1 === res.p1) {
+        pts += Math.round(35 * (locked.raceP1 || getLiveOdds(pred.race.p1)));
+      }
+      if (pred.race?.p2 && res.p2 && pred.race.p2 === res.p2) {
+        pts += Math.round(25 * (locked.raceP2 || getLiveOdds(pred.race.p2)));
+      }
+      if (pred.race?.p3 && res.p3 && pred.race.p3 === res.p3) {
+        pts += Math.round(20 * (locked.raceP3 || getLiveOdds(pred.race.p3)));
+      }
+
+      if (pred.race?.surprise) {
+        const f1Pts = getEarnedF1Points(res, pred.race.surprise);
+        if (f1Pts > 0) {
+          const surOdds = locked.raceSurprise || getLiveOdds(pred.race.surprise);
+          pts += Math.round(surOdds * f1Pts);
+        }
+      }
+
+      if (pred.race?.fastest && res.fastest && pred.race.fastest === res.fastest) {
+        pts += Math.round(15 * (locked.fastest || getLiveOdds(pred.race.fastest)));
+      }
+      if (typeof pred.race?.sc === "boolean" && pred.race.sc === res.sc) {
+        pts += 10;
+      }
+      if (typeof pred.race?.dnf === "number" && typeof res.dnf === "number") {
+        if (pred.race.dnf === res.dnf) pts += 15;
+        else if (Math.abs(pred.race.dnf - res.dnf) === 1) pts += 5;
+      }
+
+      return pts;
+    }
+
     function computePlayerPoints(player) {
       if (!player || !player.predictions) return 0;
       let total = 0;
-
       for (const race of state.races) {
         if (!race.done || !race.result) continue;
-        const pred = player.predictions[race.round];
-        if (!pred) continue;
-
-        const res = race.result;
-        const locked = pred.lockedOdds || {};
-
-        if (pred.quali?.pole && res.pole && pred.quali.pole === res.pole) {
-          total += Math.round(25 * (locked.qualiPole || getLiveOdds(pred.quali.pole)));
-        }
-        if (pred.quali?.p2 && res.p2 && pred.quali.p2 === res.p2) {
-          total += Math.round(18 * (locked.qualiP2 || getLiveOdds(pred.quali.p2)));
-        }
-        if (pred.quali?.p3 && res.p3 && pred.quali.p3 === res.p3) {
-          total += Math.round(15 * (locked.qualiP3 || getLiveOdds(pred.quali.p3)));
-        }
-
-        if (pred.race?.p1 && res.p1 && pred.race.p1 === res.p1) {
-          total += Math.round(35 * (locked.raceP1 || getLiveOdds(pred.race.p1)));
-        }
-        if (pred.race?.p2 && res.p2 && pred.race.p2 === res.p2) {
-          total += Math.round(25 * (locked.raceP2 || getLiveOdds(pred.race.p2)));
-        }
-        if (pred.race?.p3 && res.p3 && pred.race.p3 === res.p3) {
-          total += Math.round(20 * (locked.raceP3 || getLiveOdds(pred.race.p3)));
-        }
-
-        if (pred.race?.surprise) {
-          const f1Pts = getEarnedF1Points(res, pred.race.surprise);
-          if (f1Pts > 0) {
-            const surOdds = locked.raceSurprise || getLiveOdds(pred.race.surprise);
-            total += Math.round(surOdds * f1Pts);
-          }
-        }
-
-        if (pred.race?.fastest && res.fastest && pred.race.fastest === res.fastest) {
-          total += Math.round(15 * (locked.fastest || getLiveOdds(pred.race.fastest)));
-        }
-        if (typeof pred.race?.sc === "boolean" && pred.race.sc === res.sc) {
-          total += 10;
-        }
-        if (typeof pred.race?.dnf === "number" && typeof res.dnf === "number") {
-          if (pred.race.dnf === res.dnf) total += 15;
-          else if (Math.abs(pred.race.dnf - res.dnf) === 1) total += 5;
-        }
+        total += computeRacePointsForPlayer(player, race);
       }
       return total;
+    }
+
+    function getLastFinishedRace() {
+      const finished = state.races
+        .filter((r) => r.done)
+        .sort((a, b) => b.round - a.round);
+      return finished[0] || null;
+    }
+
+    function renderLastRaceTab() {
+      const lastRace = getLastFinishedRace();
+      if (!lastRace) {
+        $("lastRaceHeading").textContent = "Legutóbbi futam";
+        $("lastRaceBadge").textContent = "Nincs adat";
+        $("lastRaceBadge").className = "pill pill-next";
+        $("lastRaceContent").innerHTML = `<div class="empty-state">Nem volt még élő tipp. Gyere vissza később!</div>`;
+        return;
+      }
+
+      $("lastRaceHeading").textContent = `Legutóbbi futam — R${lastRace.round} ${lastRace.name}`;
+      $("lastRaceBadge").textContent = `${lastRace.circuit} • ${lastRace.date}`;
+      $("lastRaceBadge").className = "pill pill-done";
+
+      const rows = Object.entries(state.players)
+        .map(([name, data]) => {
+          const pred = data?.predictions?.[lastRace.round] || null;
+          const hasLiveTip = Boolean(
+            pred && (
+              pred.quali?.pole || pred.quali?.p2 || pred.quali?.p3 || pred.quali?.surprise ||
+              pred.race?.p1 || pred.race?.p2 || pred.race?.p3 || pred.race?.surprise || pred.race?.fastest
+            )
+          );
+          const racePoints = computeRacePointsForPlayer(data, lastRace);
+          const totalPoints = computePlayerPoints(data);
+          return { name, pred, hasLiveTip, racePoints, totalPoints };
+        })
+        .filter((item) => item.hasLiveTip);
+
+      if (rows.length === 0) {
+        $("lastRaceContent").innerHTML = `<div class="empty-state">Nem volt még élő tipp. Gyere vissza később!</div>`;
+        return;
+      }
+
+      rows.sort((a, b) => b.totalPoints - a.totalPoints || b.racePoints - a.racePoints);
+
+      $("lastRaceContent").innerHTML = `
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Hely</th>
+                <th>Játékos</th>
+                <th>Időmérő tippek</th>
+                <th>Futamtippek</th>
+                <th>Futam pont</th>
+                <th>Végső pont</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((r, idx) => {
+                const q = r.pred?.quali || {};
+                const rc = r.pred?.race || {};
+                return `
+                  <tr>
+                    <td><strong>#${idx + 1}</strong></td>
+                    <td><strong>${r.name}</strong> ${r.name === state.username ? `<span class="pill pill-next">Te</span>` : ""}</td>
+                    <td>
+                      <div class="tip-detail-line">Pole: <strong>${driverLabel(q.pole)}</strong></div>
+                      <div class="tip-detail-line">P2 / P3: <strong>${driverLabel(q.p2)}</strong> / <strong>${driverLabel(q.p3)}</strong></div>
+                      <div class="tip-detail-line">Q3 meglepetés: <strong>${driverLabel(q.surprise)}</strong></div>
+                    </td>
+                    <td>
+                      <div class="tip-detail-line">P1 / P2 / P3: <strong>${driverLabel(rc.p1)}</strong> / <strong>${driverLabel(rc.p2)}</strong> / <strong>${driverLabel(rc.p3)}</strong></div>
+                      <div class="tip-detail-line">Meglepetés: <strong>${driverLabel(rc.surprise)}</strong> • Gyors kör: <strong>${driverLabel(rc.fastest)}</strong></div>
+                      <div class="tip-detail-line">SC: <strong>${rc.sc ? "Igen" : "Nem"}</strong> • DNF: <strong>${rc.dnf ?? "-"}</strong></div>
+                    </td>
+                    <td><span class="green-highlight">+${r.racePoints} pont</span></td>
+                    <td><strong>${r.totalPoints} pont</strong></td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
     }
 
     function populateDriverSelects() {
@@ -1246,8 +1408,15 @@
       renderSelectedRaceForm();
       renderRankingTable();
       renderLeaderboard();
+      renderLastRaceTab();
       applyAdminPermissions();
     }
+
+    $("authTabLogin").addEventListener("click", () => setAuthMode("login"));
+    $("authTabRegister").addEventListener("click", () => setAuthMode("register"));
+    $("toggleAuthModeBtn").addEventListener("click", () => {
+      setAuthMode(state.authMode === "login" ? "register" : "login");
+    });
 
     $("joinBtn").addEventListener("click", async () => {
       const raw = $("usernameInput").value.trim();
@@ -1271,38 +1440,50 @@
         const snap = await getDoc(userRef);
         const passHash = await hashPassword(password);
 
-        if (snap.exists()) {
-          const userData = snap.data();
-          if (userData.passwordHash) {
-            if (userData.passwordHash !== passHash) {
-              $("loginError").textContent = "Hibás jelszó ehhez a felhasználónévhez!";
-              $("joinBtn").disabled = false;
-              return;
-            }
-          } else {
-            await setDoc(userRef, { passwordHash: passHash }, { merge: true });
+        if (state.authMode === "register") {
+          if (snap.exists()) {
+            $("loginError").textContent = "A felhasználónév már foglalt!";
+            $("joinBtn").disabled = false;
+            return;
           }
 
-          const finalName = userData.displayName || cleanName;
-          localStorage.setItem("f1_2026_user", finalName);
-          state.username = finalName;
+          await setDoc(userRef, {
+            displayName: cleanName,
+            passwordHash: passHash,
+            createdAt: Date.now()
+          });
+
+          await setDoc(doc(db, "f1_2026_players", cleanName), {
+            name: cleanName,
+            predictions: {}
+          }, { merge: true });
+
+          localStorage.setItem("f1_2026_user", cleanName);
+          state.username = cleanName;
           enterApp();
           return;
         }
 
-        await setDoc(userRef, {
-          displayName: cleanName,
-          passwordHash: passHash,
-          createdAt: Date.now()
-        });
+        if (!snap.exists()) {
+          $("loginError").textContent = "Nincs ilyen felhasználó!";
+          $("joinBtn").disabled = false;
+          return;
+        }
 
-        await setDoc(doc(db, "f1_2026_players", cleanName), {
-          name: cleanName,
-          predictions: {}
-        }, { merge: true });
+        const userData = snap.data();
+        if (userData.passwordHash) {
+          if (userData.passwordHash !== passHash) {
+            $("loginError").textContent = "Hibás jelszó ehhez a felhasználónévhez!";
+            $("joinBtn").disabled = false;
+            return;
+          }
+        } else {
+          await setDoc(userRef, { passwordHash: passHash }, { merge: true });
+        }
 
-        localStorage.setItem("f1_2026_user", cleanName);
-        state.username = cleanName;
+        const finalName = userData.displayName || cleanName;
+        localStorage.setItem("f1_2026_user", finalName);
+        state.username = finalName;
         enterApp();
       } catch (err) {
         console.error(err);
@@ -1315,6 +1496,7 @@
       localStorage.removeItem("f1_2026_user");
       state.username = null;
       $("passwordInput").value = "";
+      setAuthMode("login");
       $("appScreen").classList.add("hidden");
       $("loginScreen").classList.remove("hidden");
       $("joinBtn").disabled = false;
@@ -1527,6 +1709,7 @@
       });
     }
 
+    setAuthMode("login");
     if (state.username) {
       enterApp();
     }
