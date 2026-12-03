@@ -1687,7 +1687,7 @@
                 ...def,
                 ...saved,
                 fpEditedByAdmin: Boolean(saved.fpEditedByAdmin),
-                seasonPts: typeof saved.seasonPts === "number" && saved.seasonPts > 0
+                seasonPts: typeof saved.seasonPts === "number"
                   ? saved.seasonPts
                   : def.seasonPts
               };
