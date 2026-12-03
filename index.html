@@ -562,7 +562,7 @@
           </table>
         </div>
 
-        <div class="card">
+        <div class="card" id="adminResultCard">
           <div class="card-title">
             <span>Hétvégi Eredmény Rögzítése (Top 10 & Pontozás)</span>
           </div>
@@ -674,6 +674,8 @@
       measurementId: "G-13T6G5ECV7"
     };
 
+    const ADMIN_USERNAME = "Bazsavokxd";
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
@@ -743,6 +745,19 @@
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function isAdmin() {
+      return Boolean(state.username) && state.username.toLowerCase() === ADMIN_USERNAME.toLowerCase();
+    }
+
+    function applyAdminPermissions() {
+      const admin = isAdmin();
+      $("adminResultCard").classList.toggle("hidden", !admin);
+      $("saveFpBtn").classList.toggle("hidden", !admin);
+      document.querySelectorAll(".fp-select").forEach((sel) => {
+        sel.disabled = !admin;
+      });
+    }
 
     async function hashPassword(str) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("f1_2026_" + str));
@@ -1088,6 +1103,8 @@
           </tr>
         `;
       }).join("");
+
+      applyAdminPermissions();
     }
 
     function renderLeaderboard() {
@@ -1118,6 +1135,7 @@
       renderSelectedRaceForm();
       renderRankingTable();
       renderLeaderboard();
+      applyAdminPermissions();
     }
 
     $("joinBtn").addEventListener("click", async () => {
@@ -1151,7 +1169,6 @@
               return;
             }
           } else {
-            // Korábbi, még jelszó nélküli fiók rögzítése ezzel a jelszóval
             await setDoc(userRef, { passwordHash: passHash }, { merge: true });
           }
 
@@ -1239,6 +1256,7 @@
     });
 
     $("saveFpBtn").addEventListener("click", async () => {
+      if (!isAdmin()) return;
       const selects = document.querySelectorAll(".fp-select");
       const updatedDrivers = state.drivers.map((d) => ({ ...d }));
 
@@ -1260,6 +1278,7 @@
     });
 
     $("finalizeRaceBtn").addEventListener("click", async () => {
+      if (!isAdmin()) return;
       const round = Number($("resultRaceSelect").value);
       const top10 = [
         $("resP1Select").value,
@@ -1317,6 +1336,7 @@
         document.querySelectorAll(".tab-content").forEach((sec) => {
           sec.classList.toggle("hidden", sec.id !== targetTab);
         });
+        applyAdminPermissions();
       });
     });
 
@@ -1349,6 +1369,7 @@
       $("loginScreen").classList.add("hidden");
       $("appScreen").classList.remove("hidden");
       $("currentUserLabel").textContent = state.username;
+      applyAdminPermissions();
 
       const seasonRef = doc(db, "f1_2026_state", "season");
       const snap = await getDoc(seasonRef);
