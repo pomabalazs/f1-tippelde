@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>F1 2026 Online Tippelde — Élő Oddsokkal</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141821;
+      --card-2: #1b202c;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f4f6fa;
+      --muted: #9aa3b2;
+      --accent: #e10600;
+      --accent-soft: rgba(225, 6, 0, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --blue: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #181d2a 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    .login-screen {
+      min-height: 85vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      margin-bottom: 12px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: #c50500; }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) { background: #232a3a; }
+
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 8px; }
+
+    .error-msg {
+      margin-top: 10px;
+      color: #f87171;
+      font-size: 13px;
+      min-height: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(225, 6, 0, 0.45);
+      color: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .race-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .race-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+    }
+
+    .race-item:hover { border-color: rgba(255, 255, 255, 0.16); }
+    .race-item.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pill-done { background: var(--green-soft); color: var(--green); }
+    .pill-next { background: var(--amber-soft); color: var(--amber); }
+    .pill-sprint { background: rgba(56, 189, 248, 0.16); color: var(--blue); }
+
+    .form-row { margin-bottom: 12px; }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .odds-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+
+    .picks-summary-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      font-size: 13px;
+    }
+
+    .picks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pick-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .pick-chip .k { color: var(--muted); font-size: 11px; display: block; }
+    .pick-chip .v { font-weight: 700; }
+
+    .green-highlight {
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .odds-badge {
+      display: inline-block;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-left: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .team-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 7px;
+    }
+
+    .muted { color: var(--muted); font-size: 12px; }
+    .status-banner {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text);
+      min-height: 20px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- 1. Egyedi felhasználónév belépő -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="badge-live"><span class="dot"></span> F1 2026 • Élő Online Tippelde</div>
+      <h1>Lépj be a futamtippeldébe</h1>
+      <p class="subtitle">
+        Válassz egy még nem használt felhasználónevet. A tippeléskor mindig az <strong>aktuális pillanatnyi odds</strong> rögzül a tippjeidhez!
+      </p>
+      <div class="form-row">
+        <label for="usernameInput">Felhasználónév (egyedi)</label>
+        <input id="usernameInput" type="text" maxlength="24" placeholder="pl. tifozi_26" autocomplete="off" />
+      </div>
+      <button id="joinBtn" class="btn btn-primary">Belépés és név lefoglalása</button>
+      <div id="loginError" class="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- 2. Fő alkalmazás -->
+  <div id="appScreen" class="container hidden">
+    <div class="topbar">
+      <div>
+        <div class="badge-live" style="margin-bottom: 6px;"><span class="dot"></span> Online szinkronizálva</div>
+        <h1 style="font-size: 20px; margin: 0;">F1 2026 Tippelde — Dinamikus Oddsokkal</h1>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <div class="user-pill">👤 <span id="currentUserLabel"></span></div>
+        <div class="user-pill">🏆 <span id="userTotalPointsLabel">0</span> pont</div>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm">Kilépés</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tipsTab">1. Időmérő & Futam Tippek</button>
+      <button class="tab-btn" data-tab="rankingTab">2. Erősorrend, FP & Élő Oddsok</button>
+      <button class="tab-btn" data-tab="leaderboardTab">3. Közös Ranglista & Eredmények</button>
+    </div>
+
+    <!-- TAB 1: TIPPELÉS -->
+    <section id="tipsTab" class="tab-content">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>2026-os Versenynaptár</span>
+            <span class="muted">23 futam</span>
+          </div>
+          <div id="raceList" class="race-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span id="selectedRaceTitle">Válassz futamot</span>
+            <span id="selectedRaceMeta" class="pill pill-next"></span>
+          </div>
+
+          <div class="tabs" style="margin-bottom: 12px;">
+            <button id="phaseQualiBtn" class="tab-btn active btn-sm">Időmérő (Quali) Tippek</button>
+            <button id="phaseRaceBtn" class="tab-btn btn-sm">Futam (Race) Tippek</button>
+          </div>
+
+          <!-- Időmérő tippek -->
+          <div id="qualiForm">
+            <div class="form-row">
+              <label for="qPoleSelect">Pole Pozíció (alap 25p × tippeléskori odds)</label>
+              <select id="qPoleSelect"></select>
+              <div id="qPoleOddsPreview" class="muted" style="margin-top: 4px;"></div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="qP2Select">Időmérő P2 (alap 18p × odds)</label>
+                <select id="qP2Select"></select>
+              </div>
+              <div class="form-row">
+                <label for="qP3Select">Időmérő P3 (alap 15p × odds)</label>
+                <select id="qP3Select"></select>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="qSurpriseSelect">Q3 Meglepetés pilóta (alap 20p × odds)</label>
+              <select id="qSurpriseSelect"></select>
+            </div>
+          </div>
+
+          <!-- Futam tippek -->
+          <div id="raceForm" class="hidden">
+            <div class="form-row">
+              <label for="rP1Select">Futamgyőztes P1 (alap 35p × tippeléskori odds)</label>
+              <select id="rP1Select"></select>
+              <div id="rP1OddsPreview" class="muted" style="margin-top: 4px;"></div>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="rP2Select">Futam P2 (alap 25p × odds)</label>
+                <select id="rP2Select"></select>
+              </div>
+              <div class="form-row">
+                <label for="rP3Select">Futam P3 (alap 20p × odds)</label>
+                <select id="rP3Select"></select>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="rSurpriseSelect">Meglepetés pontszerző (tippeléskori odds × szerzett F1-pont)</label>
+              <select id="rSurpriseSelect"></select>
+              <div id="rSurpriseOddsPreview" class="muted" style="margin-top: 4px;"></div>
+            </div>
+            <div class="form-row">
+              <label for="rFastestSelect">Leggyorsabb kör (alap 15p × odds)</label>
+              <select id="rFastestSelect"></select>
+            </div>
+            <div class="form-grid-2">
+              <div class="form-row">
+                <label for="rScSelect">Safety Car (10p)</label>
+                <select id="rScSelect">
+                  <option value="false">Nem lesz Safety Car</option>
+                  <option value="true">Lesz Safety Car</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="rDnfInput">Kiesők száma / DNF (15p)</label>
+                <input id="rDnfInput" type="number" min="0" max="22" value="3" />
+              </div>
+            </div>
+          </div>
+
+          <div class="odds-box" id="lockedOddsSummary">
+            Rögzített tippszorzók: még nincs mentett tipp erre a futamra.
+          </div>
+
+          <button id="savePredictionBtn" class="btn btn-primary">
+            Tipp mentése aktuális oddsokkal
+          </button>
+          <div id="tipStatusMsg" class="status-banner"></div>
+
+          <!-- Saját tippek visszanéző doboz -->
+          <div class="picks-summary-box" id="myPicksOverview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ERŐSORREND, FP ÉS ÉLŐ ODDSOK -->
+    <section id="rankingTab" class="tab-content hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Élő Erősorrend, FP1–FP3 és Aktuális Oddsok</span>
+          <button id="saveFpBtn" class="btn btn-primary btn-sm" style="width: auto;">FP adatok mentése és oddsok frissítése</button>
+        </div>
+        <p class="muted" style="margin-bottom: 12px;">
+          Ha egy pilóta nem vett részt az edzésen (pl. tartalékpilóta ment helyette FP1-ben, vagy nem ül autóba), válaszd a <strong>Nem ment</strong> opciót — így nem torzítja az erejét és az oddsát.
+        </p>
+        <div id="fpStatusMsg" class="status-banner" style="margin-bottom: 10px;"></div>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Pilóta</th>
+                <th>Szezon pt</th>
+                <th>FP1</th>
+                <th>FP2</th>
+                <th>FP3</th>
+                <th>Erő</th>
+                <th>Aktuális Odds</th>
+              </tr>
+            </thead>
+            <tbody id="rankingTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RANGLISTA ÉS EREDMÉNYEK -->
+    <section id="leaderboardTab" class="tab-content hidden">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>Közös Ranglista</span>
+            <span class="muted">Élő pontszám</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Hely</th>
+                <th>Játékos</th>
+                <th>Pontok</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Hétvégi Eredmény Rögzítése (Top 10 & Pontozás)</span>
+          </div>
+          <div class="form-row">
+            <label for="resultRaceSelect">Futam kiválasztása</label>
+            <select id="resultRaceSelect"></select>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="resPoleSelect">Valós Pole</label>
+              <select id="resPoleSelect"></select>
+            </div>
+            <div class="form-row">
+              <label for="resFastestSelect">Valós Leggyorsabb kör</label>
+              <select id="resFastestSelect"></select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="resP1Select">Futam P1 (25p)</label>
+              <select id="resP1Select"></select>
+            </div>
+            <div class="form-row">
+              <label for="resP2Select">Futam P2 (18p)</label>
+              <select id="resP2Select"></select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="resP3Select">Futam P3 (15p)</label>
+              <select id="resP3Select"></select>
+            </div>
+            <div class="form-row">
+              <label for="resP4Select">Futam P4 (12p)</label>
+              <select id="resP4Select"></select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="resP5Select">Futam P5 (10p)</label>
+              <select id="resP5Select"></select>
+            </div>
+            <div class="form-row">
+              <label for="resP6Select">Futam P6 (8p)</label>
+              <select id="resP6Select"></select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="resP7Select">Futam P7 (6p)</label>
+              <select id="resP7Select"></select>
+            </div>
+            <div class="form-row">
+              <label for="resP8Select">Futam P8 (4p)</label>
+              <select id="resP8Select"></select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="resP9Select">Futam P9 (2p)</label>
+              <select id="resP9Select"></select>
+            </div>
+            <div class="form-row">
+              <label for="resP10Select">Futam P10 (1p)</label>
+              <select id="resP10Select"></select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="resScSelect">Volt Safety Car?</label>
+              <select id="resScSelect">
+                <option value="false">Nem</option>
+                <option value="true">Igen</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="resDnfInput">Valós DNF száma</label>
+              <input id="resDnfInput" type="number" min="0" max="22" value="3" />
+            </div>
+          </div>
+          <button id="finalizeRaceBtn" class="btn btn-primary">
+            Futam lezárása és minden játékos pontjainak kiszámítása
+          </button>
+          <div id="resultStatusMsg" class="status-banner"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Firebase SDK (moduláris) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCklUuYlSgN2dQBG5I1yPTtggVBvbWl5bU",
+      authDomain: "f1-tippmix.firebaseapp.com",
+      projectId: "f1-tippmix",
+      storageBucket: "f1-tippmix.firebasestorage.app",
+      messagingSenderId: "468632280703",
+      appId: "1:468632280703:web:6e3a9ee03087ac1482694a",
+      measurementId: "G-13T6G5ECV7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const F1_POINTS_TABLE = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+
+    const DEFAULT_DRIVERS = [
+      { id: "ANT", name: "Kimi Antonelli", code: "ANT", team: "Mercedes", color: "#27F4D2", seasonPts: 427, recent: [1, 3, 5, 4, 1], fp1: null, fp2: null, fp3: null },
+      { id: "VER", name: "Max Verstappen", code: "VER", team: "Red Bull Racing", color: "#1E41FF", seasonPts: 316, recent: [3, 1, 2, 1, 4], fp1: null, fp2: null, fp3: null },
+      { id: "RUS", name: "George Russell", code: "RUS", team: "Mercedes", color: "#27F4D2", seasonPts: 282, recent: [8, 6, 4, 9, 2], fp1: null, fp2: null, fp3: null },
+      { id: "HAM", name: "Lewis Hamilton", code: "HAM", team: "Ferrari", color: "#E8002D", seasonPts: 275, recent: [4, 2, 9, 7, 6], fp1: null, fp2: null, fp3: null },
+      { id: "NOR", name: "Lando Norris", code: "NOR", team: "McLaren", color: "#FF8000", seasonPts: 274, recent: [5, 5, 1, 2, 5], fp1: null, fp2: null, fp3: null },
+      { id: "LEC", name: "Charles Leclerc", code: "LEC", team: "Ferrari", color: "#E8002D", seasonPts: 256, recent: [2, 4, 8, 10, 7], fp1: null, fp2: null, fp3: null },
+      { id: "PIA", name: "Oscar Piastri", code: "PIA", team: "McLaren", color: "#FF8000", seasonPts: 182, recent: [7, 13, 6, 3, 3], fp1: null, fp2: null, fp3: null },
+      { id: "HAD", name: "Isack Hadjar", code: "HAD", team: "Red Bull Racing", color: "#1E41FF", seasonPts: 126, recent: [6, 9, 3, 15, 8], fp1: null, fp2: null, fp3: null },
+      { id: "LAW", name: "Liam Lawson", code: "LAW", team: "Racing Bulls", color: "#6692FF", seasonPts: 91, recent: [9, 7, 7, 14, 9], fp1: null, fp2: null, fp3: null },
+      { id: "GAS", name: "Pierre Gasly", code: "GAS", team: "Alpine", color: "#FF87BC", seasonPts: 52, recent: [10, 17, 14, 5, 14], fp1: null, fp2: null, fp3: null },
+      { id: "LIN", name: "Arvid Lindblad", code: "LIN", team: "Racing Bulls", color: "#6692FF", seasonPts: 38, recent: [12, 18, 11, 20, 22], fp1: null, fp2: null, fp3: null },
+      { id: "COL", name: "Franco Colapinto", code: "COL", team: "Alpine", color: "#FF87BC", seasonPts: 35, recent: [21, 15, 13, 6, 13], fp1: null, fp2: null, fp3: null },
+      { id: "BEA", name: "Oliver Bearman", code: "BEA", team: "Haas F1 Team", color: "#B6BABD", seasonPts: 23, recent: [22, 19, 17, 13, 11], fp1: null, fp2: null, fp3: null },
+      { id: "BOR", name: "Gabriel Bortoleto", code: "BOR", team: "Audi", color: "#52E252", seasonPts: 15, recent: [13, 8, 16, 12, 10], fp1: null, fp2: null, fp3: null },
+      { id: "HUL", name: "Nico Hülkenberg", code: "HUL", team: "Audi", color: "#52E252", seasonPts: 14, recent: [11, 14, 10, 11, 12], fp1: null, fp2: null, fp3: null },
+      { id: "SAI", name: "Carlos Sainz Jr.", code: "SAI", team: "Williams", color: "#64C4FF", seasonPts: 11, recent: [18, 12, 19, 8, 15], fp1: null, fp2: null, fp3: null },
+      { id: "OCO", name: "Esteban Ocon", code: "OCO", team: "Haas F1 Team", color: "#B6BABD", seasonPts: 7, recent: [14, 10, 15, 16, 16], fp1: null, fp2: null, fp3: null },
+      { id: "ALO", name: "Fernando Alonso", code: "ALO", team: "Aston Martin", color: "#229971", seasonPts: 7, recent: [16, 22, 12, 19, 20], fp1: null, fp2: null, fp3: null },
+      { id: "ALB", name: "Alexander Albon", code: "ALB", team: "Williams", color: "#64C4FF", seasonPts: 5, recent: [17, 11, 15, 22, 17], fp1: null, fp2: null, fp3: null },
+      { id: "TSU", name: "Cunoda Júki", code: "TSU", team: "Racing Bulls", color: "#6692FF", seasonPts: 1, recent: [14, 16, 18, 12, 14], fp1: null, fp2: null, fp3: null },
+      { id: "HIR", name: "Hirakava Rjó", code: "HIR", team: "Haas F1 Team", color: "#B6BABD", seasonPts: 1, recent: [19, 17, 20, 18, 19], fp1: null, fp2: null, fp3: null },
+      { id: "STR", name: "Lance Stroll", code: "STR", team: "Aston Martin", color: "#229971", seasonPts: 0, recent: [15, 21, 21, 17, 21], fp1: null, fp2: null, fp3: null },
+      { id: "BOT", name: "Valtteri Bottas", code: "BOT", team: "Cadillac", color: "#9CA3AF", seasonPts: 0, recent: [20, 20, 22, 18, 19], fp1: null, fp2: null, fp3: null },
+      { id: "PER", name: "Sergio Pérez", code: "PER", team: "Cadillac", color: "#9CA3AF", seasonPts: 0, recent: [19, 16, 18, 21, 18], fp1: null, fp2: null, fp3: null },
+      { id: "CAM", name: "Rafael Câmara", code: "CAM", team: "Haas F1 Team", color: "#B6BABD", seasonPts: 0, recent: [20, 16, 16], fp1: null, fp2: null, fp3: null }
+    ];
+
+    const DEFAULT_RACES = [
+      { round: 1, name: "Ausztrál Nagydíj", circuit: "Melbourne", date: "Márc. 8.", sprint: false, done: true, result: { pole: null, p1: "RUS", p2: "ANT", p3: "LEC", top10: ["RUS", "ANT", "LEC"], fastest: null, sc: false, dnf: 5 } },
+      { round: 2, name: "Kínai Nagydíj", circuit: "Shanghai", date: "Márc. 15.", sprint: true, done: true, result: { pole: null, p1: "ANT", p2: "RUS", p3: "HAM", top10: ["ANT", "RUS", "HAM"], fastest: null, sc: false, dnf: 7 } },
+      { round: 3, name: "Japán Nagydíj", circuit: "Suzuka", date: "Márc. 29.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "PIA", p3: "LEC", top10: ["ANT", "PIA", "LEC"], fastest: null, sc: false, dnf: 2 } },
+      { round: 4, name: "Miami Nagydíj", circuit: "Miami", date: "Máj. 3.", sprint: true, done: true, result: { pole: null, p1: "ANT", p2: "NOR", p3: "PIA", top10: ["ANT", "NOR", "PIA"], fastest: null, sc: false, dnf: 4 } },
+      { round: 5, name: "Kanadai Nagydíj", circuit: "Montreal", date: "Máj. 24.", sprint: true, done: true, result: { pole: null, p1: "ANT", p2: "HAM", p3: "VER", top10: ["ANT", "HAM", "VER"], fastest: null, sc: false, dnf: 6 } },
+      { round: 6, name: "Monacói Nagydíj", circuit: "Monte-Carlo", date: "Jún. 7.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "HAM", p3: "HAD", top10: ["ANT", "HAM", "HAD"], fastest: null, sc: false, dnf: 7 } },
+      { round: 7, name: "Barcelona–Katalónia Nagydíj", circuit: "Barcelona", date: "Jún. 14.", sprint: false, done: true, result: { pole: null, p1: "HAM", p2: "RUS", p3: "NOR", top10: ["HAM", "RUS", "NOR"], fastest: null, sc: false, dnf: 8 } },
+      { round: 8, name: "Osztrák Nagydíj", circuit: "Spielberg", date: "Jún. 28.", sprint: false, done: true, result: { pole: null, p1: "RUS", p2: "VER", p3: "ANT", top10: ["RUS", "VER", "ANT"], fastest: null, sc: false, dnf: 4 } },
+      { round: 9, name: "Brit Nagydíj", circuit: "Silverstone", date: "Júl. 5.", sprint: true, done: true, result: { pole: null, p1: "LEC", p2: "RUS", p3: "HAM", top10: ["LEC", "RUS", "HAM"], fastest: null, sc: false, dnf: 3 } },
+      { round: 10, name: "Belga Nagydíj", circuit: "Spa", date: "Júl. 19.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "LEC", p3: "VER", top10: ["ANT", "LEC", "VER"], fastest: null, sc: false, dnf: 3 } },
+      { round: 11, name: "Magyar Nagydíj", circuit: "Hungaroring", date: "Júl. 26.", sprint: false, done: true, result: { pole: null, p1: "NOR", p2: "VER", p3: "ANT", top10: ["NOR", "VER", "ANT"], fastest: null, sc: false, dnf: 3 } },
+      { round: 12, name: "Holland Nagydíj", circuit: "Zandvoort", date: "Aug. 23.", sprint: true, done: true, result: { pole: null, p1: "NOR", p2: "ANT", p3: "RUS", top10: ["NOR", "ANT", "RUS"], fastest: null, sc: false, dnf: 6 } },
+      { round: 13, name: "Olasz Nagydíj", circuit: "Monza", date: "Szept. 6.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "RUS", p3: "VER", top10: ["ANT", "RUS", "VER"], fastest: null, sc: false, dnf: 3 } },
+      { round: 14, name: "Spanyol Nagydíj", circuit: "Madrid", date: "Szept. 13.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "VER", p3: "NOR", top10: ["ANT", "VER", "NOR"], fastest: null, sc: false, dnf: 4 } },
+      { round: 15, name: "Azeri Nagydíj", circuit: "Baku", date: "Szept. 26.", sprint: false, done: true, result: { pole: null, p1: "RUS", p2: "VER", p3: "HAD", top10: ["RUS", "VER", "HAD"], fastest: null, sc: false, dnf: 7 } },
+      { round: 16, name: "Bahreini Nagydíj", circuit: "Sepang", date: "Okt. 4.", sprint: false, done: true, result: { pole: null, p1: "VER", p2: "ANT", p3: "HAM", top10: ["VER", "ANT", "HAM"], fastest: null, sc: false, dnf: 3 } },
+      { round: 17, name: "Szingapúri Nagydíj", circuit: "Marina Bay", date: "Okt. 11.", sprint: true, done: true, result: { pole: null, p1: "VER", p2: "LEC", p3: "ANT", top10: ["VER", "LEC", "ANT"], fastest: null, sc: false, dnf: 5 } },
+      { round: 18, name: "Amerikai Nagydíj", circuit: "Austin", date: "Okt. 25.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "LEC", p3: "VER", top10: ["ANT", "LEC", "VER"], fastest: null, sc: false, dnf: 3 } },
+      { round: 19, name: "Mexikóvárosi Nagydíj", circuit: "Mexikóváros", date: "Nov. 1.", sprint: false, done: true, result: { pole: null, p1: "VER", p2: "HAM", p3: "ANT", top10: ["VER", "HAM", "ANT"], fastest: null, sc: false, dnf: 5 } },
+      { round: 20, name: "São Pauló-i Nagydíj", circuit: "Interlagos", date: "Nov. 8.", sprint: false, done: true, result: { pole: null, p1: "NOR", p2: "VER", p3: "HAD", top10: ["NOR", "VER", "HAD"], fastest: null, sc: false, dnf: 2 } },
+      { round: 21, name: "Las Vegas-i Nagydíj", circuit: "Las Vegas", date: "Nov. 21.", sprint: false, done: true, result: { pole: null, p1: "VER", p2: "NOR", p3: "PIA", top10: ["VER", "NOR", "PIA"], fastest: null, sc: false, dnf: 4 } },
+      { round: 22, name: "Katari Nagydíj", circuit: "Lusail", date: "Nov. 29.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "RUS", p3: "PIA", top10: ["ANT", "RUS", "PIA"], fastest: null, sc: false, dnf: 3 } },
+      { round: 23, name: "Abu-Dzabi Nagydíj", circuit: "Yas Marina", date: "Dec. 6.", sprint: false, done: false, result: { pole: null, p1: null, p2: null, p3: null, top10: [], fastest: null, sc: false, dnf: 3 } }
+    ];
+
+    let state = {
+      username: localStorage.getItem("f1_2026_user") || null,
+      drivers: DEFAULT_DRIVERS,
+      races: DEFAULT_RACES,
+      players: {},
+      selectedRound: 23,
+      tipPhase: "quali"
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function driverLabel(driverId) {
+      if (!driverId) return "-";
+      const found = state.drivers.find((d) => d.id === driverId);
+      return found ? `${found.name} (${found.id})` : driverId;
+    }
+
+    function computePowerScore(d) {
+      let formPts = 10;
+      if (d.recent && d.recent.length > 0) {
+        let sum = 0, wSum = 0;
+        d.recent.forEach((pos, idx) => {
+          const w = idx + 1;
+          const clamped = Math.min(Math.max(pos, 1), 22);
+          sum += (23 - clamped) * w;
+          wSum += w;
+        });
+        formPts = sum / wSum;
+      }
+
+      // Csak azok a szabadedzések számítanak bele, ahol valóban részt vett (nem null / "Nem ment")
+      const fps = [d.fp1, d.fp2, d.fp3].filter((x) => typeof x === "number");
+      let fpPts = formPts;
+      if (fps.length > 0) {
+        const avgFp = fps.reduce((a, b) => a + b, 0) / fps.length;
+        const clampedFp = Math.min(Math.max(Math.round(avgFp), 1), 22);
+        fpPts = 23 - clampedFp;
+      }
+
+      return Number((formPts * 0.6 + fpPts * 0.4).toFixed(2));
+    }
+
+    function getRankedDrivers() {
+      return [...state.drivers]
+        .map((d) => ({ ...d, power: computePowerScore(d) }))
+        .sort((a, b) => (b.seasonPts ?? 0) - (a.seasonPts ?? 0) || b.power - a.power);
+    }
+
+    function getLiveOdds(driverId) {
+      if (!driverId) return 1.0;
+      const driver = state.drivers.find((d) => d.id === driverId);
+      if (!driver) return 1.5;
+
+      const maxPts = Math.max(1, ...state.drivers.map((d) => d.seasonPts ?? 0));
+      const pts = driver.seasonPts ?? 0;
+      const pointDeficit = Math.max(0, maxPts - pts);
+
+      const pointMultiplier = Math.pow(pointDeficit / 24, 1.35);
+
+      const rankedByPower = [...state.drivers]
+        .map((d) => ({ id: d.id, power: computePowerScore(d) }))
+        .sort((a, b) => b.power - a.power);
+      const powerIdx = Math.max(0, rankedByPower.findIndex((x) => x.id === driverId));
+      const powerFactor = 1 + powerIdx * 0.035;
+
+      const rawOdds = (1.12 + pointMultiplier) * powerFactor;
+      return Number(Math.min(Math.max(rawOdds, 1.12), 120).toFixed(2));
+    }
+
+    function getEarnedF1Points(result, driverId) {
+      if (!result || !driverId) return 0;
+      if (Array.isArray(result.top10) && result.top10.length > 0) {
+        const idx = result.top10.indexOf(driverId);
+        return idx >= 0 && idx < F1_POINTS_TABLE.length ? F1_POINTS_TABLE[idx] : 0;
+      }
+      if (result.p1 === driverId) return 25;
+      if (result.p2 === driverId) return 18;
+      if (result.p3 === driverId) return 15;
+      return 0;
+    }
+
+    function computePlayerPoints(player) {
+      if (!player || !player.predictions) return 0;
+      let total = 0;
+
+      for (const race of state.races) {
+        if (!race.done || !race.result) continue;
+        const pred = player.predictions[race.round];
+        if (!pred) continue;
+
+        const res = race.result;
+        const locked = pred.lockedOdds || {};
+
+        if (pred.quali?.pole && res.pole && pred.quali.pole === res.pole) {
+          total += Math.round(25 * (locked.qualiPole || getLiveOdds(pred.quali.pole)));
+        }
+        if (pred.quali?.p2 && res.p2 && pred.quali.p2 === res.p2) {
+          total += Math.round(18 * (locked.qualiP2 || getLiveOdds(pred.quali.p2)));
+        }
+        if (pred.quali?.p3 && res.p3 && pred.quali.p3 === res.p3) {
+          total += Math.round(15 * (locked.qualiP3 || getLiveOdds(pred.quali.p3)));
+        }
+
+        if (pred.race?.p1 && res.p1 && pred.race.p1 === res.p1) {
+          total += Math.round(35 * (locked.raceP1 || getLiveOdds(pred.race.p1)));
+        }
+        if (pred.race?.p2 && res.p2 && pred.race.p2 === res.p2) {
+          total += Math.round(25 * (locked.raceP2 || getLiveOdds(pred.race.p2)));
+        }
+        if (pred.race?.p3 && res.p3 && pred.race.p3 === res.p3) {
+          total += Math.round(20 * (locked.raceP3 || getLiveOdds(pred.race.p3)));
+        }
+
+        if (pred.race?.surprise) {
+          const f1Pts = getEarnedF1Points(res, pred.race.surprise);
+          if (f1Pts > 0) {
+            const surOdds = locked.raceSurprise || getLiveOdds(pred.race.surprise);
+            total += Math.round(surOdds * f1Pts);
+          }
+        }
+
+        if (pred.race?.fastest && res.fastest && pred.race.fastest === res.fastest) {
+          total += Math.round(15 * (locked.fastest || getLiveOdds(pred.race.fastest)));
+        }
+        if (typeof pred.race?.sc === "boolean" && pred.race.sc === res.sc) {
+          total += 10;
+        }
+        if (typeof pred.race?.dnf === "number" && typeof res.dnf === "number") {
+          if (pred.race.dnf === res.dnf) total += 15;
+          else if (Math.abs(pred.race.dnf - res.dnf) === 1) total += 5;
+        }
+      }
+      return total;
+    }
+
+    function populateDriverSelects() {
+      const ranked = getRankedDrivers();
+      const selects = [
+        "qPoleSelect", "qP2Select", "qP3Select", "qSurpriseSelect",
+        "rP1Select", "rP2Select", "rP3Select", "rSurpriseSelect", "rFastestSelect",
+        "resPoleSelect", "resFastestSelect",
+        "resP1Select", "resP2Select", "resP3Select", "resP4Select", "resP5Select",
+        "resP6Select", "resP7Select", "resP8Select", "resP9Select", "resP10Select"
+      ];
+
+      selects.forEach((id) => {
+        const el = $(id);
+        if (!el) return;
+        const currentVal = el.value;
+        el.innerHTML = `<option value="">-- Válassz pilótát --</option>` + ranked.map((d) => {
+          const odds = getLiveOdds(d.id).toFixed(2);
+          return `<option value="${d.id}">${d.name} (${d.id}) • ${d.seasonPts ?? 0}p • ${odds}x</option>`;
+        }).join("");
+        if (currentVal) el.value = currentVal;
+      });
+
+      const resRaceSel = $("resultRaceSelect");
+      const curRace = resRaceSel.value || String(state.selectedRound);
+      resRaceSel.innerHTML = state.races.map((r) =>
+        `<option value="${r.round}">R${r.round} – ${r.name} (${r.done ? "Lezárt" : "Nyitott"})</option>`
+      ).join("");
+      resRaceSel.value = curRace;
+    }
+
+    function renderRaceList() {
+      const list = $("raceList");
+      const myPreds = state.players[state.username]?.predictions || {};
+      list.innerHTML = state.races.map((r) => {
+        const active = r.round === state.selectedRound ? "selected" : "";
+        const hasPick = Boolean(myPreds[r.round]);
+        const statusBadge = r.done
+          ? `<span class="pill pill-done">Lezárt</span>`
+          : `<span class="pill pill-next">Következő</span>`;
+        const sprintBadge = r.sprint ? `<span class="pill pill-sprint">SPRINT</span>` : "";
+        const pickBadge = hasPick ? `<span class="pill pill-done">Tippelve</span>` : "";
+        return `
+          <button class="race-item ${active}" data-round="${r.round}">
+            <div>
+              <div style="font-weight: 800; font-size: 14px;">R${r.round} • ${r.name}</div>
+              <div class="muted">${r.circuit} • ${r.date}</div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+              ${pickBadge}
+              ${sprintBadge}
+              ${statusBadge}
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      list.querySelectorAll(".race-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedRound = Number(btn.dataset.round);
+          renderAll();
+        });
+      });
+    }
+
+    function renderMyPicksOverview() {
+      const race = state.races.find((r) => r.round === state.selectedRound) || state.races[state.races.length - 1];
+      const allPreds = state.players[state.username]?.predictions || {};
+      const myPred = allPreds[race.round];
+      const locked = myPred?.lockedOdds || {};
+
+      const qPole = $("qPoleSelect").value || myPred?.quali?.pole || null;
+      const qP2 = $("qP2Select").value || myPred?.quali?.p2 || null;
+      const qP3 = $("qP3Select").value || myPred?.quali?.p3 || null;
+      const qSurprise = $("qSurpriseSelect").value || myPred?.quali?.surprise || null;
+
+      const rP1 = $("rP1Select").value || myPred?.race?.p1 || null;
+      const rP2 = $("rP2Select").value || myPred?.race?.p2 || null;
+      const rP3 = $("rP3Select").value || myPred?.race?.p3 || null;
+      const rSurprise = $("rSurpriseSelect").value || myPred?.race?.surprise || null;
+      const rFastest = $("rFastestSelect").value || myPred?.race?.fastest || null;
+      const rSc = $("rScSelect").value === "true";
+      const rDnf = $("rDnfInput").value;
+
+      const tippedRounds = Object.keys(allPreds)
+        .map((n) => Number(n))
+        .sort((a, b) => a - b)
+        .map((rnd) => {
+          const rObj = state.races.find((x) => x.round === rnd);
+          return `R${rnd} (${rObj ? rObj.name : "Futam"})`;
+        });
+
+      const surOdds = (locked.raceSurprise || getLiveOdds(rSurprise)).toFixed(2);
+
+      $("myPicksOverview").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong>Tippeim áttekintése — R${race.round} ${race.name}</strong>
+          <span class="muted">${tippedRounds.length ? "Tippelt futamaid: " + tippedRounds.join(", ") : "Még nincs mentett tipp a szezonban"}</span>
+        </div>
+        <div class="picks-grid">
+          <div class="pick-chip">
+            <span class="k">Időmérő Pole</span>
+            <span class="v">${driverLabel(qPole)} <span class="muted">(${(locked.qualiPole || getLiveOdds(qPole)).toFixed(2)}x)</span></span>
+          </div>
+          <div class="pick-chip">
+            <span class="k">Időmérő P2 / P3</span>
+            <span class="v">${driverLabel(qP2)} / ${driverLabel(qP3)}</span>
+          </div>
+          <div class="pick-chip">
+            <span class="k">Q3 Meglepetés</span>
+            <span class="v">${driverLabel(qSurprise)}</span>
+          </div>
+          <div class="pick-chip">
+            <span class="k">Futam P1</span>
+            <span class="v">${driverLabel(rP1)} <span class="muted">(${(locked.raceP1 || getLiveOdds(rP1)).toFixed(2)}x)</span></span>
+          </div>
+          <div class="pick-chip">
+            <span class="k">Futam P2 / P3</span>
+            <span class="v">${driverLabel(rP2)} / ${driverLabel(rP3)}</span>
+          </div>
+          <div class="pick-chip">
+            <span class="k">Meglepetés pontszerző</span>
+            <span class="v">${driverLabel(rSurprise)} <span class="muted">(${surOdds}x × F1-pt)</span></span>
+          </div>
+          <div class="pick-chip">
+            <span class="k">Leggyorsabb / SC / DNF</span>
+            <span class="v">${driverLabel(rFastest)} • ${rSc ? "SC: Igen" : "SC: Nem"} • DNF: ${rDnf}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateOddsPreviews() {
+      const poleVal = $("qPoleSelect").value;
+      $("qPoleOddsPreview").textContent = poleVal
+        ? `Aktuális odds most: ${getLiveOdds(poleVal).toFixed(2)}x (mentéskor ez rögzül a tippre)`
+        : "";
+
+      const p1Val = $("rP1Select").value;
+      $("rP1OddsPreview").textContent = p1Val
+        ? `Aktuális odds most: ${getLiveOdds(p1Val).toFixed(2)}x (mentéskor ez rögzül a tippre)`
+        : "";
+
+      const surVal = $("rSurpriseSelect").value;
+      if (surVal) {
+        const o = getLiveOdds(surVal);
+        $("rSurpriseOddsPreview").textContent = `Odds: ${o.toFixed(2)}x → 10. hely (1p) = ${Math.round(o * 1)}p | 6. hely (8p) = ${Math.round(o * 8)}p | 1. hely (25p) = ${Math.round(o * 25)}p`;
+      } else {
+        $("rSurpriseOddsPreview").textContent = "";
+      }
+
+      renderMyPicksOverview();
+    }
+
+    function renderSelectedRaceForm() {
+      const race = state.races.find((r) => r.round === state.selectedRound) || state.races[state.races.length - 1];
+      $("selectedRaceTitle").textContent = `R${race.round} – ${race.name}`;
+      $("selectedRaceMeta").textContent = race.done ? "Lezárt futam" : "Nyitott tippelés";
+      $("selectedRaceMeta").className = `pill ${race.done ? "pill-done" : "pill-next"}`;
+
+      const myPred = state.players[state.username]?.predictions?.[race.round] || {};
+      const q = myPred.quali || {};
+      const r = myPred.race || {};
+
+      $("qPoleSelect").value = q.pole || "";
+      $("qP2Select").value = q.p2 || "";
+      $("qP3Select").value = q.p3 || "";
+      $("qSurpriseSelect").value = q.surprise || "";
+
+      $("rP1Select").value = r.p1 || "";
+      $("rP2Select").value = r.p2 || "";
+      $("rP3Select").value = r.p3 || "";
+      $("rSurpriseSelect").value = r.surprise || "";
+      $("rFastestSelect").value = r.fastest || "";
+      $("rScSelect").value = String(Boolean(r.sc));
+      $("rDnfInput").value = r.dnf ?? 3;
+
+      updateOddsPreviews();
+
+      const locked = myPred.lockedOdds;
+      if (locked && Object.keys(locked).length > 0) {
+        $("lockedOddsSummary").innerHTML = `
+          <strong>Rögzített oddsok a tippelésed pillanatából:</strong><br/>
+          Pole: <strong>${(locked.qualiPole || 1).toFixed(2)}x</strong> •
+          Futam P1: <strong>${(locked.raceP1 || 1).toFixed(2)}x</strong> •
+          Meglepetés pontszerző: <strong>${(locked.raceSurprise || 1).toFixed(2)}x</strong>
+        `;
+      } else {
+        $("lockedOddsSummary").textContent = "Még nincs mentett tipp erre a futamra. Mentéskor az aktuális oddsok fixálódnak.";
+      }
+    }
+
+    function renderRankingTable() {
+      const ranked = getRankedDrivers();
+      const posOptions = (selected) => {
+        const isDnp = selected === null || selected === undefined || selected === "";
+        let html = `<option value="DNP" ${isDnp ? "selected" : ""}>Nem ment</option>`;
+        for (let i = 1; i <= 22; i++) {
+          html += `<option value="${i}" ${selected === i ? "selected" : ""}>P${i}</option>`;
+        }
+        return html;
+      };
+
+      $("rankingTableBody").innerHTML = ranked.map((d, idx) => {
+        const odds = getLiveOdds(d.id).toFixed(2);
+        return `
+          <tr>
+            <td><strong>#${idx + 1}</strong></td>
+            <td><span class="team-dot" style="background:${d.color}"></span><strong>${d.name}</strong> <span class="muted">(${d.id})</span></td>
+            <td><strong>${d.seasonPts ?? 0} pt</strong></td>
+            <td><select class="fp-select" data-driver="${d.id}" data-fp="fp1" style="width:94px; padding:6px;">${posOptions(d.fp1)}</select></td>
+            <td><select class="fp-select" data-driver="${d.id}" data-fp="fp2" style="width:94px; padding:6px;">${posOptions(d.fp2)}</select></td>
+            <td><select class="fp-select" data-driver="${d.id}" data-fp="fp3" style="width:94px; padding:6px;">${posOptions(d.fp3)}</select></td>
+            <td>${d.power.toFixed(1)}</td>
+            <td><span class="odds-badge">${odds}x</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderLeaderboard() {
+      const entries = Object.entries(state.players).map(([name, data]) => ({
+        name,
+        points: computePlayerPoints(data)
+      })).sort((a, b) => b.points - a.points);
+
+      if (state.username) {
+        const me = entries.find((e) => e.name === state.username);
+        $("userTotalPointsLabel").textContent = me ? me.points : 0;
+      }
+
+      $("leaderboardBody").innerHTML = entries.length
+        ? entries.map((e, i) => `
+            <tr>
+              <td><strong>#${i + 1}</strong></td>
+              <td>${e.name} ${e.name === state.username ? `<span class="pill pill-next">Te</span>` : ""}</td>
+              <td><strong>${e.points} pont</strong></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="3" class="muted">Még nincs pontszámmal rendelkező játékos.</td></tr>`;
+    }
+
+    function renderAll() {
+      populateDriverSelects();
+      renderRaceList();
+      renderSelectedRaceForm();
+      renderRankingTable();
+      renderLeaderboard();
+    }
+
+    $("joinBtn").addEventListener("click", async () => {
+      const raw = $("usernameInput").value.trim();
+      const cleanName = raw.replace(/[^a-zA-Z0-9_áéíóöőúüűÁÉÍÓÖŐÚÜŰ -]/g, "").trim();
+      if (cleanName.length < 2) {
+        $("loginError").textContent = "Adj meg legalább 2 karakteres felhasználónevet!";
+        return;
+      }
+
+      $("joinBtn").disabled = true;
+      $("loginError").textContent = "";
+
+      try {
+        const userRef = doc(db, "f1_2026_users", cleanName.toLowerCase());
+        const snap = await getDoc(userRef);
+        if (snap.exists()) {
+          $("loginError").textContent = "Ez a felhasználónév már foglalt! Válassz másikat.";
+          $("joinBtn").disabled = false;
+          return;
+        }
+
+        await setDoc(userRef, {
+          displayName: cleanName,
+          createdAt: Date.now()
+        });
+
+        await setDoc(doc(db, "f1_2026_players", cleanName), {
+          name: cleanName,
+          predictions: {}
+        }, { merge: true });
+
+        localStorage.setItem("f1_2026_user", cleanName);
+        state.username = cleanName;
+        enterApp();
+      } catch (err) {
+        console.error(err);
+        $("loginError").textContent = "Hálózati hiba történt. Ellenőrizd a Firebase Firestore Rules beállítást!";
+        $("joinBtn").disabled = false;
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("f1_2026_user");
+      state.username = null;
+      $("appScreen").classList.add("hidden");
+      $("loginScreen").classList.remove("hidden");
+      $("joinBtn").disabled = false;
+    });
+
+    $("savePredictionBtn").addEventListener("click", async () => {
+      if (!state.username) return;
+      const round = state.selectedRound;
+
+      const qPole = $("qPoleSelect").value || null;
+      const qP2 = $("qP2Select").value || null;
+      const qP3 = $("qP3Select").value || null;
+      const qSurprise = $("qSurpriseSelect").value || null;
+
+      const rP1 = $("rP1Select").value || null;
+      const rP2 = $("rP2Select").value || null;
+      const rP3 = $("rP3Select").value || null;
+      const rSurprise = $("rSurpriseSelect").value || null;
+      const rFastest = $("rFastestSelect").value || null;
+      const rSc = $("rScSelect").value === "true";
+      const rDnf = Number($("rDnfInput").value || 0);
+
+      const existingRoundPred = state.players[state.username]?.predictions?.[round] || {};
+      const lockedOdds = {
+        qualiPole: qPole ? getLiveOdds(qPole) : (existingRoundPred.lockedOdds?.qualiPole || 1.0),
+        qualiP2: qP2 ? getLiveOdds(qP2) : (existingRoundPred.lockedOdds?.qualiP2 || 1.0),
+        qualiP3: qP3 ? getLiveOdds(qP3) : (existingRoundPred.lockedOdds?.qualiP3 || 1.0),
+        raceP1: rP1 ? getLiveOdds(rP1) : (existingRoundPred.lockedOdds?.raceP1 || 1.0),
+        raceP2: rP2 ? getLiveOdds(rP2) : (existingRoundPred.lockedOdds?.raceP2 || 1.0),
+        raceP3: rP3 ? getLiveOdds(rP3) : (existingRoundPred.lockedOdds?.raceP3 || 1.0),
+        raceSurprise: rSurprise ? getLiveOdds(rSurprise) : (existingRoundPred.lockedOdds?.raceSurprise || 1.0),
+        fastest: rFastest ? getLiveOdds(rFastest) : (existingRoundPred.lockedOdds?.fastest || 1.0)
+      };
+
+      const playerRef = doc(db, "f1_2026_players", state.username);
+      await setDoc(playerRef, {
+        name: state.username,
+        predictions: {
+          [round]: {
+            quali: { pole: qPole, p2: qP2, p3: qP3, surprise: qSurprise },
+            race: { p1: rP1, p2: rP2, p3: rP3, surprise: rSurprise, fastest: rFastest, sc: rSc, dnf: rDnf },
+            lockedOdds,
+            updatedAt: Date.now()
+          }
+        }
+      }, { merge: true });
+
+      $("tipStatusMsg").innerHTML = `Tipp mentve! Rögzített oddsok: <span class="green-highlight">Pole ${lockedOdds.qualiPole.toFixed(2)}x</span>, <span class="green-highlight">Futam P1 ${lockedOdds.raceP1.toFixed(2)}x</span>.`;
+      renderMyPicksOverview();
+    });
+
+    $("saveFpBtn").addEventListener("click", async () => {
+      const selects = document.querySelectorAll(".fp-select");
+      const updatedDrivers = state.drivers.map((d) => ({ ...d }));
+
+      selects.forEach((sel) => {
+        const drvId = sel.dataset.driver;
+        const fpKey = sel.dataset.fp;
+        const rawVal = sel.value;
+        const val = !rawVal || rawVal === "DNP" ? null : Number(rawVal);
+        const target = updatedDrivers.find((x) => x.id === drvId);
+        if (target) target[fpKey] = val;
+      });
+
+      await setDoc(doc(db, "f1_2026_state", "season"), {
+        drivers: updatedDrivers,
+        races: state.races
+      }, { merge: true });
+
+      $("fpStatusMsg").textContent = "FP adatok elmentve — a 'Nem ment' beállítások mellett az erősorrend és az élő oddsok frissültek!";
+    });
+
+    $("finalizeRaceBtn").addEventListener("click", async () => {
+      const round = Number($("resultRaceSelect").value);
+      const top10 = [
+        $("resP1Select").value,
+        $("resP2Select").value,
+        $("resP3Select").value,
+        $("resP4Select").value,
+        $("resP5Select").value,
+        $("resP6Select").value,
+        $("resP7Select").value,
+        $("resP8Select").value,
+        $("resP9Select").value,
+        $("resP10Select").value
+      ].map((v) => v || null);
+
+      const updatedDrivers = state.drivers.map((d) => {
+        const idx = top10.indexOf(d.id);
+        if (idx === -1) return d;
+        return {
+          ...d,
+          seasonPts: (d.seasonPts ?? 0) + F1_POINTS_TABLE[idx]
+        };
+      });
+
+      const updatedRaces = state.races.map((r) => {
+        if (r.round !== round) return r;
+        return {
+          ...r,
+          done: true,
+          result: {
+            pole: $("resPoleSelect").value || null,
+            p1: top10[0],
+            p2: top10[1],
+            p3: top10[2],
+            top10,
+            fastest: $("resFastestSelect").value || null,
+            sc: $("resScSelect").value === "true",
+            dnf: Number($("resDnfInput").value || 0)
+          }
+        };
+      });
+
+      await setDoc(doc(db, "f1_2026_state", "season"), {
+        drivers: updatedDrivers,
+        races: updatedRaces
+      }, { merge: true });
+
+      $("resultStatusMsg").textContent = `R${round} futam lezárva, a pilóták pontjai és a játékosok pontszámai frissültek!`;
+    });
+
+    document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn[data-tab]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const targetTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-content").forEach((sec) => {
+          sec.classList.toggle("hidden", sec.id !== targetTab);
+        });
+      });
+    });
+
+    $("phaseQualiBtn").addEventListener("click", () => {
+      state.tipPhase = "quali";
+      $("phaseQualiBtn").classList.add("active");
+      $("phaseRaceBtn").classList.remove("active");
+      $("qualiForm").classList.remove("hidden");
+      $("raceForm").classList.add("hidden");
+    });
+
+    $("phaseRaceBtn").addEventListener("click", () => {
+      state.tipPhase = "race";
+      $("phaseRaceBtn").classList.add("active");
+      $("phaseQualiBtn").classList.remove("active");
+      $("raceForm").classList.remove("hidden");
+      $("qualiForm").classList.add("hidden");
+    });
+
+    [
+      "qPoleSelect", "qP2Select", "qP3Select", "qSurpriseSelect",
+      "rP1Select", "rP2Select", "rP3Select", "rSurpriseSelect", "rFastestSelect",
+      "rScSelect", "rDnfInput"
+    ].forEach((id) => {
+      $(id).addEventListener("change", updateOddsPreviews);
+      $(id).addEventListener("input", renderMyPicksOverview);
+    });
+
+    async function enterApp() {
+      $("loginScreen").classList.add("hidden");
+      $("appScreen").classList.remove("hidden");
+      $("currentUserLabel").textContent = state.username;
+
+      const seasonRef = doc(db, "f1_2026_state", "season");
+      const snap = await getDoc(seasonRef);
+      if (!snap.exists()) {
+        await setDoc(seasonRef, {
+          drivers: DEFAULT_DRIVERS,
+          races: DEFAULT_RACES
+        });
+      }
+
+      onSnapshot(seasonRef, (docSnap) => {
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (Array.isArray(data.drivers)) {
+            const merged = DEFAULT_DRIVERS.map((def) => {
+              const saved = data.drivers.find((x) => x.id === def.id);
+              if (!saved) return { ...def };
+              return {
+                ...def,
+                ...saved,
+                seasonPts: typeof saved.seasonPts === "number" && saved.seasonPts > 0
+                  ? saved.seasonPts
+                  : def.seasonPts
+              };
+            });
+            state.drivers = merged;
+          }
+          if (Array.isArray(data.races)) state.races = data.races;
+          renderAll();
+        }
+      });
+
+      onSnapshot(collection(db, "f1_2026_players"), (querySnap) => {
+        const map = {};
+        querySnap.forEach((d) => {
+          map[d.id] = d.data();
+        });
+        state.players = map;
+        renderAll();
+      });
+    }
+
+    if (state.username) {
+      enterApp();
+    }
+  </script>
+</body>
+</html>
