@@ -191,7 +191,7 @@
       margin-bottom: 6px;
     }
 
-    input[type="text"], input[type="password"], input[type="number"], select {
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
       width: 100%;
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -201,9 +201,15 @@
       font-size: 14px;
       outline: none;
       transition: border-color 0.15s ease;
+      font-family: inherit;
     }
 
-    input:focus, select:focus {
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
       border-color: var(--accent);
     }
 
@@ -427,11 +433,18 @@
       margin-bottom: 0;
     }
 
+    .patch-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
     .patch-meta {
       font-size: 12px;
       font-weight: 700;
       color: var(--amber);
-      margin-bottom: 4px;
     }
 
     .patch-title {
@@ -443,6 +456,7 @@
     .patch-summary {
       font-size: 13.5px;
       color: var(--text);
+      white-space: pre-line;
     }
 
     .race-list {
@@ -859,7 +873,7 @@
         <div class="lock-warning">Figyelem: a kedvenc pilóta kiválasztás után a szezon végéig végleges; szezonok között módosítható!</div>
       </div>
 
-      <button id="joinBtn" class="btn btn-primary">Bejelentkezés</button>
+      <button id="joinBtn" type="button" class="btn btn-primary">Bejelentkezés</button>
       <div id="loginError" class="error-msg"></div>
 
       <div class="auth-switch-footer">
@@ -1176,7 +1190,7 @@
               <strong>Fiók és szezonra szóló kedvenc pilóta:</strong> Regisztrációnál kiválasztható a kedvenc pilóta; ha egy fióknál még nincs beállítva vagy új szezon indul, felugrik a választóablak, jobb fent pedig piros felkiáltójel villog a név mellett. A kedvenc pilóta <strong>a szezon végéig végleges</strong> (kivéve csapatból való kikerülésnél), és <strong>szezonok között bárki szabadon módosíthatja</strong>.
             </li>
             <li>
-              <strong>5 szakaszos hétvége-felépítés:</strong> Normál hétvégén <em>Szabadedzés 1, 2, 3, Időmérő, Futam</em>; sprint hétvégén <em>Szabadedzés, Sprint időmérő, Sprint futam, Időmérő, Futam</em> szakaszok jelennek meg, és ezek eredményeiből számol automatikusan minden pont és szorzó.
+              <strong>Folyamatos szakasz-elszámolás:</strong> A rendes tippek és a kedvenc bajnokság pontjai is azonnal frissülnek, amint az adott tényezőhöz tartozó szakasz (pl. Időmérő, összes szabadedzés, vagy Futam) lezárul vagy rögzítésre kerül.
             </li>
             <li>
               <strong>Hiányzás / sérülés / betegség:</strong> Ha a kedvenc pilóta az adott hétvégén nem megy (nem indult / kiesett a hétvégéből), arra a futamra <strong>azonnal 0 pontot</strong> kap a tulajdonosa.
@@ -1435,6 +1449,35 @@
       <div class="grid-1">
         <div class="card">
           <div class="card-title">
+            <span>Patch Notes Írása & Kezelése</span>
+            <span class="pill pill-sprint">Értesítést küld</span>
+          </div>
+          <p class="muted" style="margin-bottom: 12px;">
+            Az itt közzétett fejlesztések bekerülnek a <strong>Patch Notes</strong> fülre, és belépéskor felugró értesítésként is megjelennek a játékosoknak.
+          </p>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="patchTitleInput">Fejlesztés címe</label>
+              <input id="patchTitleInput" type="text" maxlength="100" placeholder="pl. Szakaszonkénti pontszámítás" />
+            </div>
+            <div class="form-row">
+              <label for="patchTimestampInput">Időbélyeg (üresen hagyva: most)</label>
+              <input id="patchTimestampInput" type="text" maxlength="40" placeholder="pl. 2026. 12. 04. 18:30" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="patchSummaryInput">Leírás / változások</label>
+            <textarea id="patchSummaryInput" placeholder="Írd le röviden a fejlesztést..."></textarea>
+          </div>
+          <button type="button" id="publishPatchBtn" class="btn btn-primary">
+            Patch Note közzététele
+          </button>
+          <div id="patchAdminStatusMsg" class="status-banner"></div>
+          <div id="adminPatchList" style="margin-top: 12px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
             <span>Tippelés Lezárása Etaponként</span>
             <span class="pill pill-next">Admin jog</span>
           </div>
@@ -1529,6 +1572,16 @@
     </section>
   </div>
 
+  <script>
+    window.__f1ModuleLoaded = false;
+    document.getElementById("joinBtn").addEventListener("click", () => {
+      if (!window.__f1ModuleLoaded) {
+        document.getElementById("loginError").textContent =
+          "A Firebase modul még nem töltődött be (ellenőrizd a hálózatot, a tárhelyet/HTTPS-t vagy az esetleges blokkolókat).";
+      }
+    });
+  </script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
@@ -1540,6 +1593,8 @@
       collection,
       writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.__f1ModuleLoaded = true;
 
     const firebaseConfig = {
       apiKey: "AIzaSyCklUuYlSgN2dQBG5I1yPTtggVBvbWl5bU",
@@ -1566,7 +1621,7 @@
 
     const ODDS_TUNING_NOTICE_ID = "odds_tuning_v3_2026_12_04";
 
-    const PATCH_NOTES = [
+    const DEFAULT_PATCH_NOTES = [
       {
         timestamp: "2026. 12. 04. 11:04",
         title: "Kedvenc pilóta funkció",
@@ -1647,6 +1702,7 @@
       oddsPromptDismissedForUser: null,
       seasonId: "2026",
       driverReplacements: {},
+      patchNotes: DEFAULT_PATCH_NOTES,
       drivers: DEFAULT_DRIVERS,
       races: DEFAULT_RACES,
       weekendSessions: {},
@@ -1667,6 +1723,195 @@
     function getVisiblePlayerEntries() {
       return Object.entries(state.players || {}).filter(([name]) => !isHiddenPlayer(name));
     }
+
+    function formatNowTimestamp() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${now.getFullYear()}. ${pad(now.getMonth() + 1)}. ${pad(now.getDate())}. ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    function getSortedPatches() {
+      const list = Array.isArray(state.patchNotes) && state.patchNotes.length > 0
+        ? state.patchNotes
+        : DEFAULT_PATCH_NOTES;
+      return [...list].sort((a, b) => String(b.timestamp || "").localeCompare(String(a.timestamp || "")));
+    }
+
+    function getLatestPatch() {
+      const sorted = getSortedPatches();
+      return sorted[0] || null;
+    }
+
+    function renderPatchPromptList() {
+      const sorted = getSortedPatches();
+      $("patchPromptList").innerHTML = sorted.map((item) =>
+        `<li><strong>${item.title}:</strong> ${item.summary}</li>`
+      ).join("");
+    }
+
+    function syncPatchAndOddsPromptModals() {
+      if (!state.username || !state.playersLoaded || isAdmin()) {
+        $("patchPromptModal").classList.add("hidden");
+        $("oddsPromptModal").classList.add("hidden");
+        return;
+      }
+
+      const me = state.players[state.username] || {};
+      const latest = getLatestPatch();
+      const patchSeenInDb = latest ? me.seenPatchTimestamp === latest.timestamp : true;
+      const patchDismissedSession = latest
+        ? state.patchPromptDismissedForUser === `${state.username}::${latest.timestamp}`
+        : true;
+
+      if (latest && !patchSeenInDb && !patchDismissedSession) {
+        $("oddsPromptModal").classList.add("hidden");
+        renderPatchPromptList();
+        $("patchPromptModal").classList.remove("hidden");
+        return;
+      }
+      $("patchPromptModal").classList.add("hidden");
+
+      const oddsSeenInDb = me.seenOddsNoticeId === ODDS_TUNING_NOTICE_ID;
+      const oddsDismissedSession = state.oddsPromptDismissedForUser === `${state.username}::${ODDS_TUNING_NOTICE_ID}`;
+
+      if (!oddsSeenInDb && !oddsDismissedSession) {
+        $("oddsPromptModal").classList.remove("hidden");
+      } else {
+        $("oddsPromptModal").classList.add("hidden");
+      }
+    }
+
+    async function markPatchSeenInDb() {
+      const latest = getLatestPatch();
+      if (!state.username || !latest || isAdmin()) return;
+      state.patchPromptDismissedForUser = `${state.username}::${latest.timestamp}`;
+      if (state.players[state.username]) {
+        state.players[state.username] = {
+          ...state.players[state.username],
+          seenPatchTimestamp: latest.timestamp
+        };
+      }
+      try {
+        await setDoc(doc(db, "f1_2026_players", state.username), {
+          name: state.username,
+          seenPatchTimestamp: latest.timestamp
+        }, { merge: true });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function markOddsNoticeSeenInDb() {
+      if (!state.username || isAdmin()) return;
+      state.oddsPromptDismissedForUser = `${state.username}::${ODDS_TUNING_NOTICE_ID}`;
+      if (state.players[state.username]) {
+        state.players[state.username] = {
+          ...state.players[state.username],
+          seenOddsNoticeId: ODDS_TUNING_NOTICE_ID
+        };
+      }
+      try {
+        await setDoc(doc(db, "f1_2026_players", state.username), {
+          name: state.username,
+          seenOddsNoticeId: ODDS_TUNING_NOTICE_ID
+        }, { merge: true });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    $("closePatchPromptBtn").addEventListener("click", async () => {
+      $("patchPromptModal").classList.add("hidden");
+      await markPatchSeenInDb();
+      syncPatchAndOddsPromptModals();
+    });
+
+    $("showPatchNotesNowBtn").addEventListener("click", async () => {
+      $("patchPromptModal").classList.add("hidden");
+      await markPatchSeenInDb();
+      renderPatchNotes();
+      activateMainTab("patchNotesTab");
+      syncPatchAndOddsPromptModals();
+    });
+
+    $("closeOddsPromptBtn").addEventListener("click", async () => {
+      $("oddsPromptModal").classList.add("hidden");
+      await markOddsNoticeSeenInDb();
+    });
+
+    $("showOddsFormulasBtn").addEventListener("click", async () => {
+      $("oddsPromptModal").classList.add("hidden");
+      await markOddsNoticeSeenInDb();
+      activateMainTab("rulesTab");
+      $("rulesSubScoringBtn").click();
+    });
+
+    function renderPatchNotes() {
+      const sorted = getSortedPatches();
+      $("patchNotesList").innerHTML = sorted.map((item) => `
+        <div class="patch-item">
+          <div class="patch-header-row">
+            <span class="patch-meta">${item.timestamp}</span>
+          </div>
+          <div class="patch-title">${item.title}</div>
+          <div class="patch-summary">${item.summary}</div>
+        </div>
+      `).join("");
+
+      if (isAdmin()) {
+        $("adminPatchList").innerHTML = sorted.map((item) => `
+          <div class="patch-item">
+            <div class="patch-header-row">
+              <span class="patch-meta">${item.timestamp}</span>
+              <button type="button" class="btn btn-secondary btn-sm delete-patch-btn" data-ts="${encodeURIComponent(item.timestamp)}">Törlés</button>
+            </div>
+            <div class="patch-title">${item.title}</div>
+            <div class="patch-summary">${item.summary}</div>
+          </div>
+        `).join("");
+
+        $("adminPatchList").querySelectorAll(".delete-patch-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const targetTs = decodeURIComponent(btn.dataset.ts);
+            const filtered = getSortedPatches().filter((p) => p.timestamp !== targetTs);
+            const nextPatches = filtered.length > 0 ? filtered : DEFAULT_PATCH_NOTES;
+            state.patchNotes = nextPatches;
+            await setDoc(doc(db, "f1_2026_state", "season"), {
+              patchNotes: nextPatches
+            }, { merge: true });
+            $("patchAdminStatusMsg").textContent = "Bejegyzés törölve.";
+            renderAll();
+          });
+        });
+      }
+    }
+
+    $("publishPatchBtn").addEventListener("click", async () => {
+      if (!isAdmin()) return;
+      const title = $("patchTitleInput").value.trim();
+      const summary = $("patchSummaryInput").value.trim();
+      const customTs = $("patchTimestampInput").value.trim();
+
+      if (!title || !summary) {
+        $("patchAdminStatusMsg").textContent = "Add meg a fejlesztés címét és a leírást is!";
+        return;
+      }
+
+      const timestamp = customTs || formatNowTimestamp();
+      const currentList = getSortedPatches().filter((p) => p.timestamp !== timestamp);
+      const updatedPatches = [{ timestamp, title, summary }, ...currentList];
+
+      state.patchNotes = updatedPatches;
+      await setDoc(doc(db, "f1_2026_state", "season"), {
+        patchNotes: updatedPatches
+      }, { merge: true });
+
+      $("patchTitleInput").value = "";
+      $("patchSummaryInput").value = "";
+      $("patchTimestampInput").value = "";
+      $("patchAdminStatusMsg").innerHTML = `Patch Note közzétéve (<strong>${timestamp}</strong>) — a játékosoknál megjelenik az értesítés!`;
+      renderAll();
+    });
 
     function getWeekendSessionsSchema(race) {
       if (race?.sprint) {
@@ -1698,6 +1943,34 @@
     function isSessionLocked(round, sessionKey) {
       const data = getRoundSessionData(round);
       return Boolean(data.locks?.[sessionKey]);
+    }
+
+    function isPracticeConcluded(round, raceObj) {
+      const schema = getWeekendSessionsSchema(raceObj);
+      const practiceKeys = schema.filter((s) => s.isPractice).map((s) => s.key);
+      if (practiceKeys.length === 0) return false;
+      return practiceKeys.every((key) => isSessionLocked(round, key));
+    }
+
+    function isQualiConcluded(round, raceObj) {
+      if (isSessionLocked(round, "quali")) return true;
+      const data = getRoundSessionData(round);
+      const qualiMap = data.results?.quali;
+      if (qualiMap && Object.values(qualiMap).some((v) => typeof v === "number" && v >= 1 && v <= 22)) {
+        return true;
+      }
+      return Boolean(raceObj?.result?.pole);
+    }
+
+    function isRaceSessionConcluded(round, raceObj) {
+      if (raceObj?.done) return true;
+      if (isSessionLocked(round, "race")) return true;
+      const data = getRoundSessionData(round);
+      const raceMap = data.results?.race;
+      if (raceMap && Object.values(raceMap).some((v) => typeof v === "number" && v >= 1 && v <= 22)) {
+        return true;
+      }
+      return false;
     }
 
     function parseSessionStartMs(race, sessionKey) {
@@ -1837,130 +2110,6 @@
         p3: top10[2] || base.p3 || null,
         top10
       };
-    }
-
-    function getSortedPatches() {
-      return [...PATCH_NOTES].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
-    }
-
-    function getLatestPatch() {
-      const sorted = getSortedPatches();
-      return sorted[0] || null;
-    }
-
-    function renderPatchPromptList() {
-      const sorted = getSortedPatches();
-      $("patchPromptList").innerHTML = sorted.map((item) =>
-        `<li><strong>${item.title}:</strong> ${item.summary}</li>`
-      ).join("");
-    }
-
-    function syncPatchAndOddsPromptModals() {
-      if (!state.username || !state.playersLoaded || isAdmin()) {
-        $("patchPromptModal").classList.add("hidden");
-        $("oddsPromptModal").classList.add("hidden");
-        return;
-      }
-
-      const me = state.players[state.username] || {};
-      const latest = getLatestPatch();
-      const patchSeenInDb = latest ? me.seenPatchTimestamp === latest.timestamp : true;
-      const patchDismissedSession = latest
-        ? state.patchPromptDismissedForUser === `${state.username}::${latest.timestamp}`
-        : true;
-
-      if (latest && !patchSeenInDb && !patchDismissedSession) {
-        $("oddsPromptModal").classList.add("hidden");
-        renderPatchPromptList();
-        $("patchPromptModal").classList.remove("hidden");
-        return;
-      }
-      $("patchPromptModal").classList.add("hidden");
-
-      const oddsSeenInDb = me.seenOddsNoticeId === ODDS_TUNING_NOTICE_ID;
-      const oddsDismissedSession = state.oddsPromptDismissedForUser === `${state.username}::${ODDS_TUNING_NOTICE_ID}`;
-
-      if (!oddsSeenInDb && !oddsDismissedSession) {
-        $("oddsPromptModal").classList.remove("hidden");
-      } else {
-        $("oddsPromptModal").classList.add("hidden");
-      }
-    }
-
-    async function markPatchSeenInDb() {
-      const latest = getLatestPatch();
-      if (!state.username || !latest || isAdmin()) return;
-      state.patchPromptDismissedForUser = `${state.username}::${latest.timestamp}`;
-      if (state.players[state.username]) {
-        state.players[state.username] = {
-          ...state.players[state.username],
-          seenPatchTimestamp: latest.timestamp
-        };
-      }
-      try {
-        await setDoc(doc(db, "f1_2026_players", state.username), {
-          name: state.username,
-          seenPatchTimestamp: latest.timestamp
-        }, { merge: true });
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    async function markOddsNoticeSeenInDb() {
-      if (!state.username || isAdmin()) return;
-      state.oddsPromptDismissedForUser = `${state.username}::${ODDS_TUNING_NOTICE_ID}`;
-      if (state.players[state.username]) {
-        state.players[state.username] = {
-          ...state.players[state.username],
-          seenOddsNoticeId: ODDS_TUNING_NOTICE_ID
-        };
-      }
-      try {
-        await setDoc(doc(db, "f1_2026_players", state.username), {
-          name: state.username,
-          seenOddsNoticeId: ODDS_TUNING_NOTICE_ID
-        }, { merge: true });
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    $("closePatchPromptBtn").addEventListener("click", async () => {
-      $("patchPromptModal").classList.add("hidden");
-      await markPatchSeenInDb();
-      syncPatchAndOddsPromptModals();
-    });
-
-    $("showPatchNotesNowBtn").addEventListener("click", async () => {
-      $("patchPromptModal").classList.add("hidden");
-      await markPatchSeenInDb();
-      renderPatchNotes();
-      activateMainTab("patchNotesTab");
-      syncPatchAndOddsPromptModals();
-    });
-
-    $("closeOddsPromptBtn").addEventListener("click", async () => {
-      $("oddsPromptModal").classList.add("hidden");
-      await markOddsNoticeSeenInDb();
-    });
-
-    $("showOddsFormulasBtn").addEventListener("click", async () => {
-      $("oddsPromptModal").classList.add("hidden");
-      await markOddsNoticeSeenInDb();
-      activateMainTab("rulesTab");
-      $("rulesSubScoringBtn").click();
-    });
-
-    function renderPatchNotes() {
-      const sorted = getSortedPatches();
-      $("patchNotesList").innerHTML = sorted.map((item) => `
-        <div class="patch-item">
-          <div class="patch-meta">${item.timestamp}</div>
-          <div class="patch-title">${item.title}</div>
-          <div class="patch-summary">${item.summary}</div>
-        </div>
-      `).join("");
     }
 
     function activateMainTab(targetTab) {
@@ -2135,8 +2284,7 @@
         fav: "Kedvenc pilóta tipp"
       };
       $("adminLockStatusMsg").innerHTML = `R${round} • <strong>${stageNames[stageKey]}</strong>: <strong>${nextValue ? "Lezárva" : "Megnyitva"}</strong>.`;
-      renderAdminLockPanel();
-      syncStageLockUI();
+      renderAll();
     }
 
     function roundCustomFpAverage(avg) {
@@ -2195,7 +2343,7 @@
 
     function computeFavRacePointsForPlayer(player, race) {
       const favId = player?.favoriteDriver;
-      if (!favId || !race || !race.done) return 0;
+      if (!favId || !race) return 0;
       const favTip = player?.favPredictions?.[race.round];
       if (!favTip) return 0;
 
@@ -2204,33 +2352,39 @@
         return 0;
       }
 
-      const fpInfo = getDriverFpSummaryForRound(driverObj, race.round);
-      const actualFp = fpInfo.rounded;
+      let total = 0;
+
+      if (isPracticeConcluded(race.round, race)) {
+        const fpInfo = getDriverFpSummaryForRound(driverObj, race.round);
+        const actualFp = fpInfo.rounded;
+        if (typeof favTip.fp === "number" && typeof actualFp === "number") {
+          total += getBaseDiffPoints(Math.abs(favTip.fp - actualFp)) * 1.5;
+        }
+      }
 
       const eff = getEffectiveRaceResult(race) || {};
-      let actualQuali = getSessionPosition(race.round, "quali", favId);
-      let actualRace = getSessionPosition(race.round, "race", favId);
 
-      if (actualQuali === null) {
-        if (eff.pole === favId) actualQuali = 1;
-        else if (eff.qualiP2 === favId) actualQuali = 2;
-        else if (eff.qualiP3 === favId) actualQuali = 3;
+      if (isQualiConcluded(race.round, race)) {
+        let actualQuali = getSessionPosition(race.round, "quali", favId);
+        if (actualQuali === null) {
+          if (eff.pole === favId) actualQuali = 1;
+          else if (eff.qualiP2 === favId) actualQuali = 2;
+          else if (eff.qualiP3 === favId) actualQuali = 3;
+        }
+        if (typeof favTip.quali === "number" && typeof actualQuali === "number") {
+          total += getBaseDiffPoints(Math.abs(favTip.quali - actualQuali)) * 2;
+        }
       }
 
-      if (actualRace === null && Array.isArray(eff.top10) && eff.top10.length > 0) {
-        const idx = eff.top10.indexOf(favId);
-        if (idx !== -1) actualRace = idx + 1;
-      }
-
-      let total = 0;
-      if (typeof favTip.fp === "number" && typeof actualFp === "number") {
-        total += getBaseDiffPoints(Math.abs(favTip.fp - actualFp)) * 1.5;
-      }
-      if (typeof favTip.quali === "number" && typeof actualQuali === "number") {
-        total += getBaseDiffPoints(Math.abs(favTip.quali - actualQuali)) * 2;
-      }
-      if (typeof favTip.race === "number" && typeof actualRace === "number") {
-        total += getBaseDiffPoints(Math.abs(favTip.race - actualRace)) * 3;
+      if (isRaceSessionConcluded(race.round, race)) {
+        let actualRace = getSessionPosition(race.round, "race", favId);
+        if (actualRace === null && Array.isArray(eff.top10) && eff.top10.length > 0) {
+          const idx = eff.top10.indexOf(favId);
+          if (idx !== -1) actualRace = idx + 1;
+        }
+        if (typeof favTip.race === "number" && typeof actualRace === "number") {
+          total += getBaseDiffPoints(Math.abs(favTip.race - actualRace)) * 3;
+        }
       }
 
       return Number(total.toFixed(1));
@@ -2240,7 +2394,6 @@
       if (!player) return 0;
       let sum = 0;
       for (const race of state.races) {
-        if (!race.done) continue;
         sum += computeFavRacePointsForPlayer(player, race);
       }
       return Number(sum.toFixed(1));
@@ -2376,6 +2529,7 @@
       $("authTabRegister").classList.toggle("active", isReg);
       $("registerFavBlock").classList.toggle("hidden", !isReg);
       $("joinBtn").textContent = isReg ? "Regisztráció" : "Bejelentkezés";
+      $("joinBtn").disabled = false;
       $("passwordInput").setAttribute("autocomplete", isReg ? "new-password" : "current-password");
       $("toggleAuthModeBtn").textContent = isReg
         ? "Van már fiókod? Bejelentkezés"
@@ -2518,7 +2672,7 @@
     }
 
     function computeRacePointsForPlayer(player, race) {
-      if (!player || !player.predictions || !race || !race.done) return 0;
+      if (!player || !player.predictions || !race) return 0;
       const pred = player.predictions[race.round];
       if (!pred) return 0;
 
@@ -2526,46 +2680,52 @@
       const res = getEffectiveRaceResult(race) || {};
       const locked = pred.lockedOdds || {};
 
-      if (pred.quali?.pole && res.pole && pred.quali.pole === res.pole) {
-        pts += Math.round(25 * (locked.qualiPole || getMarketOdds(pred.quali.pole, "qualiPole")));
-      }
-      if (pred.quali?.p2 && res.qualiP2 && pred.quali.p2 === res.qualiP2) {
-        pts += Math.round(18 * (locked.qualiP2 || getMarketOdds(pred.quali.p2, "qualiP2")));
-      }
-      if (pred.quali?.p3 && res.qualiP3 && pred.quali.p3 === res.qualiP3) {
-        pts += Math.round(15 * (locked.qualiP3 || getMarketOdds(pred.quali.p3, "qualiP3")));
-      }
-      if (pred.quali?.surprise && res.pole && pred.quali.surprise === res.pole) {
-        pts += Math.round(20 * (locked.qualiSurprise || getMarketOdds(pred.quali.surprise, "qualiSurprise")));
-      }
-
-      if (pred.race?.p1 && res.p1 && pred.race.p1 === res.p1) {
-        pts += Math.round(35 * (locked.raceP1 || getMarketOdds(pred.race.p1, "raceP1")));
-      }
-      if (pred.race?.p2 && res.p2 && pred.race.p2 === res.p2) {
-        pts += Math.round(25 * (locked.raceP2 || getMarketOdds(pred.race.p2, "raceP2")));
-      }
-      if (pred.race?.p3 && res.p3 && pred.race.p3 === res.p3) {
-        pts += Math.round(20 * (locked.raceP3 || getMarketOdds(pred.race.p3, "raceP3")));
-      }
-
-      if (pred.race?.surprise) {
-        const f1Pts = getEarnedF1Points(res, pred.race.surprise);
-        if (f1Pts > 0) {
-          const surOdds = locked.raceSurprise || getMarketOdds(pred.race.surprise, "raceSurprise");
-          pts += computeSurprisePoints(surOdds, f1Pts);
+      if (isQualiConcluded(race.round, race)) {
+        if (pred.quali?.pole && res.pole && pred.quali.pole === res.pole) {
+          pts += Math.round(25 * (locked.qualiPole || getMarketOdds(pred.quali.pole, "qualiPole")));
+        }
+        if (pred.quali?.p2 && res.qualiP2 && pred.quali.p2 === res.qualiP2) {
+          pts += Math.round(18 * (locked.qualiP2 || getMarketOdds(pred.quali.p2, "qualiP2")));
+        }
+        if (pred.quali?.p3 && res.qualiP3 && pred.quali.p3 === res.qualiP3) {
+          pts += Math.round(15 * (locked.qualiP3 || getMarketOdds(pred.quali.p3, "qualiP3")));
+        }
+        if (pred.quali?.surprise && res.pole && pred.quali.surprise === res.pole) {
+          pts += Math.round(20 * (locked.qualiSurprise || getMarketOdds(pred.quali.surprise, "qualiSurprise")));
         }
       }
 
-      if (pred.race?.fastest && res.fastest && pred.race.fastest === res.fastest) {
-        pts += Math.round(15 * (locked.fastest || getMarketOdds(pred.race.fastest, "fastest")));
+      if (isRaceSessionConcluded(race.round, race)) {
+        if (pred.race?.p1 && res.p1 && pred.race.p1 === res.p1) {
+          pts += Math.round(35 * (locked.raceP1 || getMarketOdds(pred.race.p1, "raceP1")));
+        }
+        if (pred.race?.p2 && res.p2 && pred.race.p2 === res.p2) {
+          pts += Math.round(25 * (locked.raceP2 || getMarketOdds(pred.race.p2, "raceP2")));
+        }
+        if (pred.race?.p3 && res.p3 && pred.race.p3 === res.p3) {
+          pts += Math.round(20 * (locked.raceP3 || getMarketOdds(pred.race.p3, "raceP3")));
+        }
+
+        if (pred.race?.surprise) {
+          const f1Pts = getEarnedF1Points(res, pred.race.surprise);
+          if (f1Pts > 0) {
+            const surOdds = locked.raceSurprise || getMarketOdds(pred.race.surprise, "raceSurprise");
+            pts += computeSurprisePoints(surOdds, f1Pts);
+          }
+        }
       }
-      if (typeof pred.race?.sc === "boolean" && pred.race.sc === res.sc) {
-        pts += 10;
-      }
-      if (typeof pred.race?.dnf === "number" && typeof res.dnf === "number") {
-        if (pred.race.dnf === res.dnf) pts += 15;
-        else if (Math.abs(pred.race.dnf - res.dnf) === 1) pts += 5;
+
+      if (race.done) {
+        if (pred.race?.fastest && res.fastest && pred.race.fastest === res.fastest) {
+          pts += Math.round(15 * (locked.fastest || getMarketOdds(pred.race.fastest, "fastest")));
+        }
+        if (typeof pred.race?.sc === "boolean" && pred.race.sc === res.sc) {
+          pts += 10;
+        }
+        if (typeof pred.race?.dnf === "number" && typeof res.dnf === "number") {
+          if (pred.race.dnf === res.dnf) pts += 15;
+          else if (Math.abs(pred.race.dnf - res.dnf) === 1) pts += 5;
+        }
       }
 
       return pts;
@@ -2575,7 +2735,6 @@
       if (!player || !player.predictions) return 0;
       let total = 0;
       for (const race of state.races) {
-        if (!race.done) continue;
         total += computeRacePointsForPlayer(player, race);
       }
       return total;
@@ -2583,7 +2742,7 @@
 
     function getLastFinishedRace() {
       const finished = state.races
-        .filter((r) => r.done)
+        .filter((r) => r.done || isQualiConcluded(r.round, r) || isRaceSessionConcluded(r.round, r))
         .sort((a, b) => b.round - a.round);
       return finished[0] || null;
     }
@@ -3179,9 +3338,7 @@
       }, { merge: true });
 
       $("fpStatusMsg").innerHTML = `R${round} szakasz állapota: <strong>${nextLock ? "Lezárva" : "Megnyitva"}</strong>.`;
-      renderRankingTable();
-      renderAdminLockPanel();
-      syncStageLockUI();
+      renderAll();
     });
 
     $("saveSessionResultsBtn").addEventListener("click", async () => {
@@ -3292,7 +3449,7 @@
         bettingLocks: state.bettingLocks
       }, { merge: true });
 
-      $("fpStatusMsg").textContent = `R${round} szakasz eredményei mentve — az erősorrend, az oddsok és a kedvenc pilóta számítások automatikusan frissültek!`;
+      $("fpStatusMsg").textContent = `R${round} szakasz eredményei mentve — az erősorrend, az oddsok és a játékosok pontjai automatikusan frissültek!`;
       renderAll();
     });
 
@@ -3470,7 +3627,7 @@
         weekendSessions: {},
         drivers: resetDrivers,
         races: resetRaces
-      });
+      }, { merge: true });
 
       getVisiblePlayerEntries().forEach(([playerName]) => {
         batch.set(doc(db, "f1_2026_players", playerName), {
@@ -3566,7 +3723,7 @@
       }
 
       $("joinBtn").disabled = true;
-      $("loginError").textContent = "";
+      $("loginError").textContent = "Belépés folyamatban...";
 
       try {
         const docKey = targetIsExactAdmin ? ADMIN_USERNAME.toLowerCase() : cleanName.toLowerCase();
@@ -3577,7 +3734,6 @@
         if (state.authMode === "register") {
           if (snap.exists()) {
             $("loginError").textContent = "A felhasználónév már foglalt!";
-            $("joinBtn").disabled = false;
             return;
           }
 
@@ -3599,6 +3755,7 @@
 
           localStorage.setItem("f1_2026_user", cleanName);
           state.username = cleanName;
+          $("loginError").textContent = "";
           enterApp();
           return;
         }
@@ -3613,11 +3770,11 @@
             });
             localStorage.setItem("f1_2026_user", ADMIN_USERNAME);
             state.username = ADMIN_USERNAME;
+            $("loginError").textContent = "";
             enterApp();
             return;
           }
           $("loginError").textContent = "Nincs ilyen felhasználó!";
-          $("joinBtn").disabled = false;
           return;
         }
 
@@ -3625,7 +3782,6 @@
         if (userData.passwordHash) {
           if (userData.passwordHash !== passHash) {
             $("loginError").textContent = "Hibás jelszó ehhez a felhasználónévhez!";
-            $("joinBtn").disabled = false;
             return;
           }
         } else {
@@ -3635,10 +3791,12 @@
         const finalName = targetIsExactAdmin ? ADMIN_USERNAME : (userData.displayName || cleanName);
         localStorage.setItem("f1_2026_user", finalName);
         state.username = finalName;
+        $("loginError").textContent = "";
         enterApp();
       } catch (err) {
         console.error(err);
-        $("loginError").textContent = "Hálózati hiba történt. Ellenőrizd a Firebase Firestore Rules beállítást!";
+        $("loginError").textContent = `Hiba történt a belépésnél: ${err?.message || "ellenőrizd a hálózatot és a Firestore beállításokat"}`;
+      } finally {
         $("joinBtn").disabled = false;
       }
     });
@@ -3792,7 +3950,7 @@
         bettingLocks: state.bettingLocks
       }, { merge: true });
 
-      $("resultStatusMsg").textContent = `R${round} futam lezárva — a rendes és a kedvenc bajnokság pontjai automatikusan frissültek a szakasz-eredményekből!`;
+      $("resultStatusMsg").textContent = `R${round} futam lezárva — a rendes és a kedvenc bajnokság pontjai automatikusan frissültek!`;
     });
 
     document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
@@ -3847,22 +4005,30 @@
       renderAll();
 
       const seasonRef = doc(db, "f1_2026_state", "season");
-      const snap = await getDoc(seasonRef);
-      if (!snap.exists()) {
-        await setDoc(seasonRef, {
-          seasonId: "2026",
-          driverReplacements: {},
-          drivers: DEFAULT_DRIVERS,
-          races: DEFAULT_RACES,
-          weekendSessions: {},
-          bettingLocks: {}
-        });
+      try {
+        const snap = await getDoc(seasonRef);
+        if (!snap.exists()) {
+          await setDoc(seasonRef, {
+            seasonId: "2026",
+            driverReplacements: {},
+            patchNotes: DEFAULT_PATCH_NOTES,
+            drivers: DEFAULT_DRIVERS,
+            races: DEFAULT_RACES,
+            weekendSessions: {},
+            bettingLocks: {}
+          });
+        }
+      } catch (err) {
+        console.error(err);
       }
 
       onSnapshot(seasonRef, (docSnap) => {
         if (docSnap.exists()) {
           const data = docSnap.data();
           if (data.seasonId) state.seasonId = String(data.seasonId);
+          if (Array.isArray(data.patchNotes) && data.patchNotes.length > 0) {
+            state.patchNotes = data.patchNotes;
+          }
           if (data.driverReplacements && typeof data.driverReplacements === "object") {
             state.driverReplacements = data.driverReplacements;
           }
