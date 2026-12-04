@@ -347,6 +347,30 @@
     .pill-done { background: var(--green-soft); color: var(--green); }
     .pill-next { background: var(--amber-soft); color: var(--amber); }
     .pill-sprint { background: rgba(56, 189, 248, 0.16); color: var(--blue); }
+    .pill-locked { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+
+    .stage-lock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .stage-lock-banner {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
 
     .form-row { margin-bottom: 12px; }
     .form-grid-2 {
@@ -574,7 +598,7 @@
       <div class="form-row">
         <label for="favModalSelect">Kedvenc pilóta</label>
         <select id="favModalSelect"></select>
-        <div class="lock-warning">Figyelem: a kedvenc pilóta kiválasztás után végleges, nem változtatható!</div>
+        <div class="lock-warning">Figyelem: a kedvenc pilóta a szezon végéig végleges (kivéve csapatból való kikerülésnél); szezonok között szabadon módosítható!</div>
       </div>
       <button type="button" id="saveFavModalBtn" class="btn btn-primary">
         Kedvenc pilóta véglegesítése
@@ -608,7 +632,7 @@
       <div id="registerFavBlock" class="form-row hidden">
         <label for="registerFavSelect">Kedvenc pilóta (regisztrációhoz kötelező)</label>
         <select id="registerFavSelect"></select>
-        <div class="lock-warning">Figyelem: a kedvenc pilóta kiválasztás után végleges, nem változtatható!</div>
+        <div class="lock-warning">Figyelem: a kedvenc pilóta kiválasztás után a szezon végéig végleges; szezonok között módosítható!</div>
       </div>
 
       <button id="joinBtn" class="btn btn-primary">Bejelentkezés</button>
@@ -625,7 +649,7 @@
   <div id="appScreen" class="container hidden">
     <div class="topbar">
       <div>
-        <div class="badge-live" style="margin-bottom: 6px;"><span class="dot"></span> Online szinkronizálva</div>
+        <div class="badge-live" style="margin-bottom: 6px;"><span class="dot"></span> Online szinkronizálva • <span id="seasonBadgeLabel">Szezon 2026</span></div>
         <h1 style="font-size: 20px; margin: 0;">F1 2026 Tippelde — Dinamikus Oddsokkal</h1>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
@@ -633,7 +657,10 @@
           👤 <span id="currentUserLabel"></span>
           <button type="button" id="missingFavBlinkBtn" class="alert-blink-btn hidden" title="Hiányzik a kedvenc pilóta! Kattints a kiválasztáshoz.">!</button>
         </div>
-        <div class="user-pill">⭐ <span id="headerFavDriverLabel">-</span></div>
+        <div class="user-pill">
+          ⭐ <span id="headerFavDriverLabel">-</span>
+          <button type="button" id="changeFavSeasonBtn" class="btn btn-secondary btn-sm hidden" style="padding: 3px 8px; font-size: 11px;">Módosítás</button>
+        </div>
         <div class="user-pill">🏆 <span id="userTotalPointsLabel">0</span> pont</div>
         <div class="user-pill">⭐ <span id="userFavPointsLabel">0</span> kedvenc p</div>
         <button id="logoutBtn" class="btn btn-secondary btn-sm">Kilépés</button>
@@ -646,6 +673,7 @@
       <button class="tab-btn" data-tab="leaderboardTab">Ranglista & Eredmények</button>
       <button class="tab-btn" data-tab="lastRaceTab">Legutóbbi futam</button>
       <button class="tab-btn" data-tab="rulesTab">Szabályzat</button>
+      <button id="adminTabBtn" class="tab-btn hidden" data-tab="adminTab">Admin</button>
     </div>
 
     <section id="tipsTab" class="tab-content">
@@ -669,6 +697,8 @@
             <button id="phaseRaceBtn" class="tab-btn btn-sm">Futam (Race) Tippek</button>
             <button id="phaseFavBtn" class="tab-btn btn-sm">Kedvenc Pilóta Tipp</button>
           </div>
+
+          <div id="stageLockBanner" class="stage-lock-banner hidden"></div>
 
           <div id="qualiForm">
             <div class="form-row">
@@ -909,7 +939,7 @@
           <div class="odds-box" style="margin-top: 14px;">
             <strong class="amber-highlight">Kedvenc pilóta valós eredményei (a kiválasztott futamhoz)</strong>
             <p class="muted" style="margin-top:4px;">
-              Az FP-átlag automatikusan a pilóta rögzített FP1–FP3 helyezéseiből számítódik (.33 lefelé, .5/.66 felfelé). Itt add meg a pilóták valós időmérős és futambeli helyezését:
+              Az FP-átlag automatikusan a pilóta rögzített FP1–FP3 helyezéseiből számítódik (.33 lefelé, .5/.66 felfelé). Ha egy pilóta sérülés, betegség vagy más ok miatt nem ment a futamon, jelöld be a <strong>Nem indult (0 pont)</strong> opciót!
             </p>
             <div id="adminFavDriverInputs" style="margin-top: 10px;"></div>
           </div>
@@ -946,16 +976,16 @@
           </div>
           <ul class="rules-list">
             <li>
-              <strong>Fiók és végleges kedvenc pilóta:</strong> Regisztrációnál kiválasztható a kedvenc pilóta; ha egy már meglévő fióknál még nincs beállítva, a belépés után felugrik a választóablak, jobb fent pedig piros felkiáltójel villog a név mellett. A kedvenc pilóta <strong>végleges, nem változtatható</strong>.
+              <strong>Fiók és szezonra szóló kedvenc pilóta:</strong> Regisztrációnál kiválasztható a kedvenc pilóta; ha egy fióknál még nincs beállítva vagy új szezon indul, felugrik a választóablak, jobb fent pedig piros felkiáltójel villog a név mellett. A kedvenc pilóta <strong>a szezon végéig végleges</strong> (kivéve csapatból való kikerülésnél), és <strong>szezonok között bárki szabadon módosíthatja</strong>.
             </li>
             <li>
-              <strong>Kategóriánkénti oddsok (alsó limit: 1.12x, felső limit nincs):</strong> A futamgyőzelem és pole teljes szorzóval számol, a dobogó (P2/P3) enyhített görbével, a <em>Q3 meglepetés</em> és a <em>meglepetés pontszerző</em> exponenciális görbével (a 14–15. helytől meredeken emelkedve), a <em>leggyorsabb kör</em> pedig kizárólag a szabadedzések (FP1–FP3) és az időmérő-forma alapján kap szorzót.
+              <strong>Csapatból kikerülés / helyettesítés:</strong> Ha egy pilóta kikerül egy csapatból, az admin által beállított helyettesítő pilóta automatikusan átveszi a helyét azoknál, akiknek ő volt a kedvence — a szezon végéig.
             </li>
             <li>
-              <strong>Szabadedzések (FP1–FP3) & kerekítés:</strong> Ha egy pilóta nem ment az edzésen, a <em>Nem ment</em> opcióval kizárható. Az FP-átlagot egész helyezésre kerekítjük: <strong>.33 lefelé</strong>, <strong>.5 és .66 felfelé</strong>.
+              <strong>Hiányzás / sérülés / betegség:</strong> Ha a kedvenc pilóta az adott hétvégén nem megy (nem indult / kiesett a hétvégéből), arra a futamra <strong>azonnal 0 pontot</strong> kap a tulajdonosa.
             </li>
             <li>
-              <strong>Odds-rögzítés (Lock):</strong> A <em>Tipp mentése aktuális oddsokkal</em> gombra kattintva az adott pillanatban érvényes szorzók rögzülnek a tippedhez.
+              <strong>Kategóriánkénti oddsok (alsó limit: 1.12x, felső limit nincs):</strong> A futamgyőzelem és pole teljes szorzóval számol, a dobogó (P2/P3) enyhített görbével, a <em>Q3 meglepetés</em> és a <em>meglepetés pontszerző</em> exponenciális görbével, a <em>leggyorsabb kör</em> pedig kizárólag a szabadedzések (FP1–FP3) és az időmérő-forma alapján kap szorzót.
             </li>
           </ul>
         </div>
@@ -1104,7 +1134,7 @@
               <span>)<span class="math-sup">1,55</span> + 0,32 · ( max(0 ; helyezés − 13) )<span class="math-sup">2,15</span></span>
             </div>
             <div class="formula-note">
-              Az élmezőny (1–6. hely) szorzója nagyon alacsony marad (~1.12x – 1.75x), a középmezőny (7–13. hely) enyhén emelkedik (~2.0x – 6.5x), az erősorrend szerinti 14–15. helytől pedig meredeken, exponenciálisan kilő (a mezőny végén 45x – 110x+ fölé).
+              Az élmezőny (1–6. hely) szorzója nagyon alacsony marad (~1.12x – 1.75x), a középmezőny (7–13. hely) enyhén emelkedik (~2.0x – 6.5x), az erősorrend szerinti 14–15. helytől pedig meredeken, exponenciálisan kilő.
             </div>
           </div>
 
@@ -1143,13 +1173,16 @@
 
           <ul class="rules-list" style="margin-bottom: 14px;">
             <li>
-              <strong>Alappontok a helyezés-eltérés alapján:</strong> Pontos találat (0 eltérés) = <strong>10 pont</strong>, <strong>±1</strong> helyezés = <strong>5 pont</strong>, <strong>±2</strong> helyezés = <strong>3 pont</strong>, <strong>±3 vagy ±4</strong> helyezés = <strong>1 pont</strong>, 5 vagy több eltérés (vagy hiányzó/DNF érték) = <strong>0 pont</strong>.
+              <strong>Sérülés / betegség / nem indulás:</strong> Ha a kedvenc pilóta az adott hétvégén nem megy (nem indult / kiesett), arra a futamra <strong>0 pont</strong> jár.
+            </li>
+            <li>
+              <strong>Csapatból való kikerülés:</strong> Ha a kedvenc pilóta kikerül egy csapatból, a helyettesítő pilóta automatikusan átveszi a helyét a szezon végéig.
+            </li>
+            <li>
+              <strong>Alappontok a helyezés-eltérés alapján:</strong> Pontos találat (0 eltérés) = <strong>10 pont</strong>, <strong>±1</strong> helyezés = <strong>5 pont</strong>, <strong>±2</strong> helyezés = <strong>3 pont</strong>, <strong>±3 vagy ±4</strong> helyezés = <strong>1 pont</strong>, 5 vagy több eltérés (vagy hiányzó érték) = <strong>0 pont</strong>.
             </li>
             <li>
               <strong>Szakaszonkénti szorzók:</strong> Szabadedzés-átlag = <strong>×1,5</strong>, Időmérő = <strong>×2</strong>, Futam = <strong>×3</strong>.
-            </li>
-            <li>
-              <strong>Egyedi FP-átlag kerekítés:</strong> A ténylegesen teljesített szabadedzések átlagát egész helyezésre kerekítjük — ha a tört rész <strong>.33</strong> (vagy kisebb), akkor <strong>lefelé</strong>, ha <strong>.5</strong> vagy <strong>.66</strong> (vagy nagyobb), akkor <strong>felfelé</strong> kerekítünk. Ha pl. az FP1-ben tartalékpilóta ül a kedvenc helyén, az a <em>Nem ment</em> opcióval kizárható, így nem torzít.
             </li>
           </ul>
 
@@ -1204,6 +1237,103 @@
         </div>
       </div>
     </section>
+
+    <section id="adminTab" class="tab-content hidden">
+      <div class="grid-1">
+        <div class="card">
+          <div class="card-title">
+            <span>Tippelés Lezárása Etaponként</span>
+            <span class="pill pill-next">Admin jog</span>
+          </div>
+          <p class="muted" style="margin-bottom: 12px;">
+            Válaszd ki a futamot, majd kapcsold le vagy nyisd meg külön-külön az egyes etapok tippelését.
+          </p>
+
+          <div class="form-row">
+            <label for="adminLockRaceSelect">Futam kiválasztása</label>
+            <select id="adminLockRaceSelect"></select>
+          </div>
+
+          <div class="stage-lock-row">
+            <div>
+              <strong>Időmérő (Quali) tippek</strong>
+              <div class="muted">Pole, P2, P3 és Q3 meglepetés</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span id="lockStatusQuali" class="pill pill-done">Nyitva</span>
+              <button type="button" id="toggleLockQualiBtn" class="btn btn-secondary btn-sm">Lezárás</button>
+            </div>
+          </div>
+
+          <div class="stage-lock-row">
+            <div>
+              <strong>Futam (Race) tippek</strong>
+              <div class="muted">P1, P2, P3, meglepetés, leggyorsabb kör, SC, DNF</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span id="lockStatusRace" class="pill pill-done">Nyitva</span>
+              <button type="button" id="toggleLockRaceBtn" class="btn btn-secondary btn-sm">Lezárás</button>
+            </div>
+          </div>
+
+          <div class="stage-lock-row" style="margin-bottom: 0;">
+            <div>
+              <strong>Kedvenc pilóta tipp</strong>
+              <div class="muted">FP-átlag, időmérő és futam helyezés tipp</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span id="lockStatusFav" class="pill pill-done">Nyitva</span>
+              <button type="button" id="toggleLockFavBtn" class="btn btn-secondary btn-sm">Lezárás</button>
+            </div>
+          </div>
+
+          <div id="adminLockStatusMsg" class="status-banner"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Kedvenc Pilóta — Csapatból Kikerülés & Helyettesítés</span>
+            <span class="pill pill-sprint">Szezon végéig</span>
+          </div>
+          <p class="muted" style="margin-bottom: 12px;">
+            Ha egy pilóta kikerül egy csapatból, válaszd ki a kikerült pilótát és a helyettesítőt. Azoknak a játékosoknak, akiknek ő volt a kedvence, automatikusan a helyettesítő pilóta lesz a kedvencük a szezon végéig.
+          </p>
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="departedDriverSelect">Kikerült pilóta</label>
+              <select id="departedDriverSelect"></select>
+            </div>
+            <div class="form-row">
+              <label for="replacementDriverSelect">Helyettesítő pilóta</label>
+              <select id="replacementDriverSelect"></select>
+            </div>
+          </div>
+          <button type="button" id="applyDriverReplacementBtn" class="btn btn-secondary" style="width:100%;">
+            Helyettesítés alkalmazása a szezon végéig
+          </button>
+          <div id="replacementStatusMsg" class="status-banner"></div>
+          <div id="activeReplacementsList" class="muted" style="margin-top: 8px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Új Szezon Indítása</span>
+            <span class="pill pill-next">Mindenkinek nyitott módosítás</span>
+          </div>
+          <p class="muted" style="margin-bottom: 12px;">
+            Új szezon kezdetekor a kedvenc pilóta választás megnyílik minden játékos számára, így bárki szabadon megváltoztathatja a kedvenc pilótáját az új szezonra.
+          </p>
+          <div class="form-row">
+            <label for="newSeasonYearInput">Új szezon azonosító / évszám</label>
+            <input id="newSeasonYearInput" type="text" maxlength="20" placeholder="pl. 2027" />
+          </div>
+          <button type="button" id="startNewSeasonBtn" class="btn btn-primary">
+            Új szezon indítása (kedvenc pilóta választás megnyitása mindenkinek)
+          </button>
+          <div id="newSeasonStatusMsg" class="status-banner"></div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script type="module">
@@ -1214,7 +1344,8 @@
       getDoc,
       setDoc,
       onSnapshot,
-      collection
+      collection,
+      writeBatch
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -1293,14 +1424,147 @@
       authMode: "login",
       leaderboardMode: "regular",
       playersLoaded: false,
+      seasonId: "2026",
+      driverReplacements: {},
       drivers: DEFAULT_DRIVERS,
       races: DEFAULT_RACES,
+      bettingLocks: {},
       players: {},
       selectedRound: 23,
       tipPhase: "quali"
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function getStageLocksForRound(round) {
+      const roundLocks = state.bettingLocks?.[round] || state.bettingLocks?.[String(round)] || {};
+      return {
+        quali: Boolean(roundLocks.quali),
+        race: Boolean(roundLocks.race),
+        fav: Boolean(roundLocks.fav)
+      };
+    }
+
+    function syncStageLockUI() {
+      const round = state.selectedRound;
+      const locks = getStageLocksForRound(round);
+      const isQualiLocked = locks.quali;
+      const isRaceLocked = locks.race;
+      const isFavLocked = locks.fav;
+
+      ["qPoleSelect", "qP2Select", "qP3Select", "qSurpriseSelect"].forEach((id) => {
+        $(id).disabled = isQualiLocked;
+      });
+
+      ["rP1Select", "rP2Select", "rP3Select", "rSurpriseSelect", "rFastestSelect", "rScSelect", "rDnfInput"].forEach((id) => {
+        $(id).disabled = isRaceLocked;
+      });
+
+      ["favFpPickSelect", "favQualiPickSelect", "favRacePickSelect"].forEach((id) => {
+        $(id).disabled = isFavLocked;
+      });
+      $("saveFavTipBtn").disabled = isFavLocked;
+
+      let activePhaseLocked = false;
+      let activePhaseName = "";
+      if (state.tipPhase === "quali") {
+        activePhaseLocked = isQualiLocked;
+        activePhaseName = "Időmérő (Quali) tippek";
+      } else if (state.tipPhase === "race") {
+        activePhaseLocked = isRaceLocked;
+        activePhaseName = "Futam (Race) tippek";
+      } else if (state.tipPhase === "fav") {
+        activePhaseLocked = isFavLocked;
+        activePhaseName = "Kedvenc pilóta tipp";
+      }
+
+      const banner = $("stageLockBanner");
+      if (activePhaseLocked) {
+        banner.textContent = `🔒 Az admin lezárta a tippelést ennél az etapnál (R${round} — ${activePhaseName}).`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.textContent = "";
+        banner.classList.add("hidden");
+      }
+
+      if (state.tipPhase !== "fav") {
+        $("savePredictionBtn").disabled = activePhaseLocked;
+      }
+    }
+
+    function renderAdminLockPanel() {
+      if (!isAdmin()) return;
+
+      const lockSel = $("adminLockRaceSelect");
+      const curVal = lockSel.value || String(state.selectedRound);
+      lockSel.innerHTML = state.races.map((r) =>
+        `<option value="${r.round}">R${r.round} – ${r.name} (${r.date})</option>`
+      ).join("");
+      lockSel.value = curVal;
+
+      const round = Number(lockSel.value || state.selectedRound);
+      const locks = getStageLocksForRound(round);
+
+      const applyBadgeAndBtn = (badgeId, btnId, locked) => {
+        const badge = $(badgeId);
+        const btn = $(btnId);
+        badge.textContent = locked ? "Lezárva" : "Nyitva";
+        badge.className = `pill ${locked ? "pill-locked" : "pill-done"}`;
+        btn.textContent = locked ? "Megnyitás" : "Lezárás";
+      };
+
+      applyBadgeAndBtn("lockStatusQuali", "toggleLockQualiBtn", locks.quali);
+      applyBadgeAndBtn("lockStatusRace", "toggleLockRaceBtn", locks.race);
+      applyBadgeAndBtn("lockStatusFav", "toggleLockFavBtn", locks.fav);
+
+      const drvOpts = `<option value="">-- Válassz pilótát --</option>` + state.drivers.map((d) =>
+        `<option value="${d.id}">${d.name} (${d.id}) — ${d.team}</option>`
+      ).join("");
+      const depSel = $("departedDriverSelect");
+      const repSel = $("replacementDriverSelect");
+      const prevDep = depSel.value;
+      const prevRep = repSel.value;
+      depSel.innerHTML = drvOpts;
+      repSel.innerHTML = drvOpts;
+      if (prevDep) depSel.value = prevDep;
+      if (prevRep) repSel.value = prevRep;
+
+      const replEntries = Object.entries(state.driverReplacements || {});
+      $("activeReplacementsList").innerHTML = replEntries.length
+        ? "Aktív szezonbeli helyettesítések: " + replEntries.map(([fromId, toId]) =>
+            `<strong>${driverLabel(fromId)} → ${driverLabel(toId)}</strong>`
+          ).join(", ")
+        : "Nincs aktív csapatból való kikerülés / helyettesítés a jelenlegi szezonban.";
+    }
+
+    async function toggleStageLock(stageKey) {
+      if (!isAdmin()) return;
+      const round = Number($("adminLockRaceSelect").value || state.selectedRound);
+      const currentLocks = getStageLocksForRound(round);
+      const nextValue = !currentLocks[stageKey];
+
+      const updatedLocks = {
+        ...(state.bettingLocks || {}),
+        [round]: {
+          ...currentLocks,
+          [stageKey]: nextValue
+        }
+      };
+
+      state.bettingLocks = updatedLocks;
+      await setDoc(doc(db, "f1_2026_state", "season"), {
+        bettingLocks: updatedLocks
+      }, { merge: true });
+
+      const stageNames = {
+        quali: "Időmérő (Quali) tippek",
+        race: "Futam (Race) tippek",
+        fav: "Kedvenc pilóta tipp"
+      };
+      $("adminLockStatusMsg").innerHTML = `R${round} • <strong>${stageNames[stageKey]}</strong>: <strong>${nextValue ? "Lezárva" : "Megnyitva"}</strong>.`;
+      renderAdminLockPanel();
+      syncStageLockUI();
+    }
 
     function roundCustomFpAverage(avg) {
       if (typeof avg !== "number" || Number.isNaN(avg)) return null;
@@ -1334,6 +1598,22 @@
       return 0;
     }
 
+    function isFavDriverDidNotRun(favId, race, driverObj) {
+      if (!favId || !race || !race.result) return false;
+      const actualPosMap = race.result.favPositions?.[favId] || {};
+      if (actualPosMap.didNotRun === true) return true;
+
+      const hasQuali = typeof actualPosMap.quali === "number" ||
+        race.result.pole === favId ||
+        race.result.p2 === favId ||
+        race.result.p3 === favId;
+      const hasRace = typeof actualPosMap.race === "number" ||
+        (Array.isArray(race.result.top10) && race.result.top10.includes(favId));
+      const hasFp = getDriverFpSummary(driverObj).sessions.length > 0;
+
+      return !hasQuali && !hasRace && !hasFp;
+    }
+
     function computeFavRacePointsForPlayer(player, race) {
       const favId = player?.favoriteDriver;
       if (!favId || !race || !race.done || !race.result) return 0;
@@ -1341,6 +1621,10 @@
       if (!favTip) return 0;
 
       const driverObj = state.drivers.find((d) => d.id === favId);
+      if (isFavDriverDidNotRun(favId, race, driverObj)) {
+        return 0;
+      }
+
       const fpInfo = getDriverFpSummary(driverObj);
       const actualFp = fpInfo.rounded;
 
@@ -1412,19 +1696,34 @@
     }
 
     function syncFavHeaderAndModal() {
+      $("seasonBadgeLabel").textContent = `Szezon ${state.seasonId || "2026"}`;
       if (!state.username || !state.playersLoaded) return;
       const me = state.players[state.username] || {};
       const favId = me.favoriteDriver || "";
       const favDriver = state.drivers.find((d) => d.id === favId);
 
+      const isNewSeasonOpenForUser = Boolean(
+        state.seasonId && me.seasonSelectionDoneFor !== state.seasonId
+      );
+
       $("headerFavDriverLabel").textContent = favDriver ? `${favDriver.name} (${favDriver.id})` : "Nincs kiválasztva";
       $("userFavPointsLabel").textContent = computeFavTotalPoints(me);
 
-      const missingFav = !favId;
-      $("missingFavBlinkBtn").classList.toggle("hidden", !missingFav);
+      const needsSelection = !favId || isNewSeasonOpenForUser;
+      $("missingFavBlinkBtn").classList.toggle("hidden", !needsSelection);
+      $("changeFavSeasonBtn").classList.toggle("hidden", !isNewSeasonOpenForUser);
 
-      if (missingFav) {
+      if (needsSelection) {
         populateFavSelects();
+        if (favId) {
+          $("favModalSelect").value = favId;
+        }
+        $("favModalTitle").textContent = isNewSeasonOpenForUser
+          ? `Új szezon (${state.seasonId}) — Válaszd ki a kedvenc pilótádat!`
+          : "Válaszd ki a kedvenc pilótádat!";
+        $("favModalSubtitle").textContent = isNewSeasonOpenForUser
+          ? "Új szezon kezdődött! Válaszd ki a kedvenc pilótádat az új szezonra."
+          : "Ehhez a fiókhoz még nincs kedvenc pilóta beállítva. Válassz ki egyet a Kedvenc bajnoksághoz.";
         $("favModalError").textContent = "";
         $("favDriverModal").classList.remove("hidden");
       } else {
@@ -1440,20 +1739,27 @@
 
       if (favDriver) {
         const fpInfo = getDriverFpSummary(favDriver);
+        const origFavDriver = me.originalFavoriteDriver && me.originalFavoriteDriver !== favId
+          ? state.drivers.find((d) => d.id === me.originalFavoriteDriver)
+          : null;
+        const replNote = origFavDriver
+          ? `<br/><span class="amber-highlight">Automatikus helyettesítés aktív:</span> ${origFavDriver.name} (${origFavDriver.id}) helyett ${favDriver.name} (${favDriver.id}) a kedvenced a szezon végéig.`
+          : "";
+
         if (fpInfo.sessions.length > 0) {
           const sessText = fpInfo.sessions.map((s) => `${s.label}: P${s.pos}`).join(", ");
           $("favDriverAutoFpInfo").innerHTML = `
-            Kedvenc pilóta (<strong>végleges</strong>): <strong>${favDriver.name} (${favDriver.id})</strong><br/>
+            Kedvenc pilóta: <strong>${favDriver.name} (${favDriver.id})</strong>${replNote}<br/>
             Teljesített edzések: <strong>${sessText}</strong> • Átlag: <strong>${fpInfo.avg}</strong> → kerekített helyezés: <span class="amber-highlight">P${fpInfo.rounded}</span> (.33 lefelé, .5/.66 felfelé).
           `;
         } else {
           $("favDriverAutoFpInfo").innerHTML = `
-            Kedvenc pilóta (<strong>végleges</strong>): <strong>${favDriver.name} (${favDriver.id})</strong><br/>
+            Kedvenc pilóta: <strong>${favDriver.name} (${favDriver.id})</strong>${replNote}<br/>
             <span class="muted">Ehhez a futamhoz még nincs rögzített FP adat (a <em>Nem ment</em> edzések automatikusan kimaradnak).</span>
           `;
         }
       } else {
-        $("favDriverAutoFpInfo").innerHTML = `Még nincs beállított kedvenc pilótád. Kattints a jobb fenti villogó <strong>!</strong> gombra a végleges kiválasztáshoz!`;
+        $("favDriverAutoFpInfo").innerHTML = `Még nincs beállított kedvenc pilótád. Kattints a jobb fenti villogó <strong>!</strong> gombra a kiválasztáshoz!`;
       }
 
       const myFavTip = me.favPredictions?.[race.round] || {};
@@ -1488,6 +1794,7 @@
         const fpInfo = getDriverFpSummary(dObj);
         const fpText = fpInfo.rounded !== null ? `FP-átlag: P${fpInfo.rounded} (${fpInfo.avg})` : "FP-átlag: -";
         const cur = savedFavMap[drvId] || {};
+        const checkedAttr = cur.didNotRun ? "checked" : "";
         return `
           <div style="background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
@@ -1504,6 +1811,10 @@
                 <select class="admin-fav-race" data-drv="${drvId}">${posOpts}</select>
               </div>
             </div>
+            <label style="display:flex; align-items:center; gap:8px; margin-top:8px; margin-bottom:0; cursor:pointer; color:#fca5a5;">
+              <input type="checkbox" class="admin-fav-dnr" data-drv="${drvId}" ${checkedAttr} />
+              <span>Nem indult / Sérülés / Betegség (0 pont a futamra)</span>
+            </label>
           </div>
         `;
       }).join("");
@@ -1524,7 +1835,7 @@
 
       $("authHeading").textContent = isReg ? "Regisztráció" : "Bejelentkezés";
       $("authSubtitle").textContent = isReg
-        ? "Hozz létre új fiókot egyedi felhasználónévvel, legalább 4 karakteres jelszóval és végleges kedvenc pilótával."
+        ? "Hozz létre új fiókot egyedi felhasználónévvel, legalább 4 karakteres jelszóval és kedvenc pilótával."
         : "Lépj be a meglévő fiókodba a felhasználóneveddel és a jelszavaddal.";
 
       $("authTabLogin").classList.toggle("active", !isReg);
@@ -1545,6 +1856,14 @@
 
     function applyAdminPermissions() {
       const admin = isAdmin();
+      $("adminTabBtn").classList.toggle("hidden", !admin);
+      if (!admin && !$("adminTab").classList.contains("hidden")) {
+        $("adminTab").classList.add("hidden");
+        $("tipsTab").classList.remove("hidden");
+        document.querySelectorAll(".tab-btn[data-tab]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === "tipsTab");
+        });
+      }
       $("adminResultCard").classList.toggle("hidden", !admin);
       $("saveFpBtn").classList.toggle("hidden", !admin);
       document.querySelectorAll(".fp-select").forEach((sel) => {
@@ -1912,11 +2231,14 @@
       list.innerHTML = state.races.map((r) => {
         const active = r.round === state.selectedRound ? "selected" : "";
         const hasPick = Boolean(myPreds[r.round] || myFavPreds[r.round]);
+        const locks = getStageLocksForRound(r.round);
+        const anyLocked = locks.quali || locks.race || locks.fav;
         const statusBadge = r.done
           ? `<span class="pill pill-done">Lezárt</span>`
           : `<span class="pill pill-next">Következő</span>`;
         const sprintBadge = r.sprint ? `<span class="pill pill-sprint">SPRINT</span>` : "";
         const pickBadge = hasPick ? `<span class="pill pill-done">Tippelve</span>` : "";
+        const lockBadge = anyLocked ? `<span class="pill pill-locked">Zárt etap</span>` : "";
         return `
           <button class="race-item ${active}" data-round="${r.round}">
             <div>
@@ -1925,6 +2247,7 @@
             </div>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
               ${pickBadge}
+              ${lockBadge}
               ${sprintBadge}
               ${statusBadge}
             </div>
@@ -2219,11 +2542,19 @@
       renderLeaderboard();
       renderLastRaceTab();
       renderAdminFavInputs();
+      renderAdminLockPanel();
       syncFavHeaderAndModal();
       applyAdminPermissions();
+      syncStageLockUI();
     }
 
     $("missingFavBlinkBtn").addEventListener("click", () => {
+      populateFavSelects();
+      $("favModalError").textContent = "";
+      $("favDriverModal").classList.remove("hidden");
+    });
+
+    $("changeFavSeasonBtn").addEventListener("click", () => {
       populateFavSelects();
       $("favModalError").textContent = "";
       $("favDriverModal").classList.remove("hidden");
@@ -2246,7 +2577,11 @@
         return;
       }
       if (!state.username) return;
-      if (state.players[state.username]?.favoriteDriver) {
+      const me = state.players[state.username] || {};
+      const isNewSeasonOpenForUser = Boolean(
+        state.seasonId && me.seasonSelectionDoneFor !== state.seasonId
+      );
+      if (me.favoriteDriver && !isNewSeasonOpenForUser) {
         $("favDriverModal").classList.add("hidden");
         return;
       }
@@ -2257,7 +2592,9 @@
       try {
         await setDoc(doc(db, "f1_2026_players", state.username), {
           name: state.username,
-          favoriteDriver: chosen
+          favoriteDriver: chosen,
+          originalFavoriteDriver: chosen,
+          seasonSelectionDoneFor: state.seasonId || "2026"
         }, { merge: true });
         $("favDriverModal").classList.add("hidden");
       } catch (err) {
@@ -2270,13 +2607,17 @@
 
     $("saveFavTipBtn").addEventListener("click", async () => {
       if (!state.username) return;
+      const round = state.selectedRound;
+      if (getStageLocksForRound(round).fav) {
+        $("favTipStatusMsg").textContent = "Ez az etap le van zárva az admin által.";
+        return;
+      }
       const myFav = state.players[state.username]?.favoriteDriver;
       if (!myFav) {
-        $("favTipStatusMsg").textContent = "Előbb válaszd ki a végleges kedvenc pilótádat a jobb fenti ! gombra kattintva!";
+        $("favTipStatusMsg").textContent = "Előbb válaszd ki a kedvenc pilótádat a jobb fenti ! gombra kattintva!";
         return;
       }
 
-      const round = state.selectedRound;
       const fpVal = $("favFpPickSelect").value ? Number($("favFpPickSelect").value) : null;
       const qualiVal = $("favQualiPickSelect").value ? Number($("favQualiPickSelect").value) : null;
       const raceVal = $("favRacePickSelect").value ? Number($("favRacePickSelect").value) : null;
@@ -2297,9 +2638,119 @@
       renderMyPicksOverview();
     });
 
+    $("applyDriverReplacementBtn").addEventListener("click", async () => {
+      if (!isAdmin()) return;
+      const departedId = $("departedDriverSelect").value;
+      const replacementId = $("replacementDriverSelect").value;
+
+      if (!departedId || !replacementId) {
+        $("replacementStatusMsg").textContent = "Válaszd ki a kikerült pilótát és a helyettesítő pilótát is!";
+        return;
+      }
+      if (departedId === replacementId) {
+        $("replacementStatusMsg").textContent = "A kikerült és a helyettesítő pilóta nem lehet ugyanaz!";
+        return;
+      }
+
+      const updatedReplacements = {
+        ...(state.driverReplacements || {}),
+        [departedId]: replacementId
+      };
+
+      const batch = writeBatch(db);
+      batch.set(doc(db, "f1_2026_state", "season"), {
+        driverReplacements: updatedReplacements
+      }, { merge: true });
+
+      let affectedCount = 0;
+      Object.entries(state.players).forEach(([playerName, pData]) => {
+        const currentFav = pData.favoriteDriver;
+        const origFav = pData.originalFavoriteDriver || currentFav;
+        if (currentFav === departedId || origFav === departedId) {
+          affectedCount += 1;
+          batch.set(doc(db, "f1_2026_players", playerName), {
+            originalFavoriteDriver: origFav,
+            favoriteDriver: replacementId
+          }, { merge: true });
+        }
+      });
+
+      await batch.commit();
+      state.driverReplacements = updatedReplacements;
+      $("replacementStatusMsg").innerHTML = `Helyettesítés elmentve: <strong>${driverLabel(departedId)} → ${driverLabel(replacementId)}</strong> (${affectedCount} játékos kedvence frissítve a szezon végéig).`;
+      renderAdminLockPanel();
+    });
+
+    $("startNewSeasonBtn").addEventListener("click", async () => {
+      if (!isAdmin()) return;
+      const rawSeason = $("newSeasonYearInput").value.trim();
+      const nextSeason = rawSeason || String(Number(state.seasonId || 2026) + 1);
+
+      const resetDrivers = DEFAULT_DRIVERS.map((d) => ({
+        ...d,
+        seasonPts: 0,
+        fp1: null,
+        fp2: null,
+        fp3: null,
+        fpEditedByAdmin: false
+      }));
+
+      const resetRaces = DEFAULT_RACES.map((r) => ({
+        ...r,
+        done: false,
+        result: {
+          pole: null,
+          p1: null,
+          p2: null,
+          p3: null,
+          top10: [],
+          fastest: null,
+          sc: false,
+          dnf: 3,
+          favPositions: {}
+        }
+      }));
+
+      const batch = writeBatch(db);
+      batch.set(doc(db, "f1_2026_state", "season"), {
+        seasonId: nextSeason,
+        driverReplacements: {},
+        bettingLocks: {},
+        drivers: resetDrivers,
+        races: resetRaces
+      });
+
+      Object.entries(state.players).forEach(([playerName]) => {
+        batch.set(doc(db, "f1_2026_players", playerName), {
+          predictions: {},
+          favPredictions: {},
+          seasonSelectionDoneFor: ""
+        }, { merge: true });
+      });
+
+      await batch.commit();
+      state.seasonId = nextSeason;
+      state.driverReplacements = {};
+      state.bettingLocks = {};
+      state.drivers = resetDrivers;
+      state.races = resetRaces;
+      $("newSeasonYearInput").value = "";
+      $("newSeasonStatusMsg").innerHTML = `Új szezon elindítva (<strong>${nextSeason}</strong>) — a kedvenc pilóta választás minden játékos számára nyitva!`;
+      renderAll();
+    });
+
     $("resultRaceSelect").addEventListener("change", () => {
       renderAdminFavInputs();
     });
+
+    $("adminLockRaceSelect").addEventListener("change", () => {
+      $("adminLockStatusMsg").textContent = "";
+      renderAdminLockPanel();
+    });
+
+    $("toggleLockQualiBtn").addEventListener("click", () => toggleStageLock("quali"));
+    $("toggleLockRaceBtn").addEventListener("click", () => toggleStageLock("race"));
+    $("toggleLockFavBtn").addEventListener("click", () => toggleStageLock("fav"));
 
     $("rulesSubGeneralBtn").addEventListener("click", () => {
       $("rulesSubGeneralBtn").classList.add("active");
@@ -2378,6 +2829,8 @@
           await setDoc(doc(db, "f1_2026_players", cleanName), {
             name: cleanName,
             favoriteDriver: chosenFav,
+            originalFavoriteDriver: chosenFav,
+            seasonSelectionDoneFor: state.seasonId || "2026",
             predictions: {},
             favPredictions: {}
           }, { merge: true });
@@ -2431,31 +2884,63 @@
     $("savePredictionBtn").addEventListener("click", async () => {
       if (!state.username) return;
       const round = state.selectedRound;
+      const locks = getStageLocksForRound(round);
 
-      const qPole = $("qPoleSelect").value || null;
-      const qP2 = $("qP2Select").value || null;
-      const qP3 = $("qP3Select").value || null;
-      const qSurprise = $("qSurpriseSelect").value || null;
-
-      const rP1 = $("rP1Select").value || null;
-      const rP2 = $("rP2Select").value || null;
-      const rP3 = $("rP3Select").value || null;
-      const rSurprise = $("rSurpriseSelect").value || null;
-      const rFastest = $("rFastestSelect").value || null;
-      const rSc = $("rScSelect").value === "true";
-      const rDnf = Number($("rDnfInput").value || 0);
+      if (state.tipPhase === "quali" && locks.quali) {
+        $("tipStatusMsg").textContent = "Az időmérő (Quali) tippelés le van zárva ehhez a futamhoz.";
+        return;
+      }
+      if (state.tipPhase === "race" && locks.race) {
+        $("tipStatusMsg").textContent = "A futam (Race) tippelés le van zárva ehhez a futamhoz.";
+        return;
+      }
 
       const existingRoundPred = state.players[state.username]?.predictions?.[round] || {};
+      const existingQuali = existingRoundPred.quali || {};
+      const existingRace = existingRoundPred.race || {};
+      const existingLocked = existingRoundPred.lockedOdds || {};
+
+      const qPole = locks.quali ? (existingQuali.pole || null) : ($("qPoleSelect").value || null);
+      const qP2 = locks.quali ? (existingQuali.p2 || null) : ($("qP2Select").value || null);
+      const qP3 = locks.quali ? (existingQuali.p3 || null) : ($("qP3Select").value || null);
+      const qSurprise = locks.quali ? (existingQuali.surprise || null) : ($("qSurpriseSelect").value || null);
+
+      const rP1 = locks.race ? (existingRace.p1 || null) : ($("rP1Select").value || null);
+      const rP2 = locks.race ? (existingRace.p2 || null) : ($("rP2Select").value || null);
+      const rP3 = locks.race ? (existingRace.p3 || null) : ($("rP3Select").value || null);
+      const rSurprise = locks.race ? (existingRace.surprise || null) : ($("rSurpriseSelect").value || null);
+      const rFastest = locks.race ? (existingRace.fastest || null) : ($("rFastestSelect").value || null);
+      const rSc = locks.race ? Boolean(existingRace.sc) : ($("rScSelect").value === "true");
+      const rDnf = locks.race ? (existingRace.dnf ?? 3) : Number($("rDnfInput").value || 0);
+
       const lockedOdds = {
-        qualiPole: qPole ? getMarketOdds(qPole, "qualiPole") : (existingRoundPred.lockedOdds?.qualiPole || 1.12),
-        qualiP2: qP2 ? getMarketOdds(qP2, "qualiP2") : (existingRoundPred.lockedOdds?.qualiP2 || 1.12),
-        qualiP3: qP3 ? getMarketOdds(qP3, "qualiP3") : (existingRoundPred.lockedOdds?.qualiP3 || 1.12),
-        qualiSurprise: qSurprise ? getMarketOdds(qSurprise, "qualiSurprise") : (existingRoundPred.lockedOdds?.qualiSurprise || 1.12),
-        raceP1: rP1 ? getMarketOdds(rP1, "raceP1") : (existingRoundPred.lockedOdds?.raceP1 || 1.12),
-        raceP2: rP2 ? getMarketOdds(rP2, "raceP2") : (existingRoundPred.lockedOdds?.raceP2 || 1.12),
-        raceP3: rP3 ? getMarketOdds(rP3, "raceP3") : (existingRoundPred.lockedOdds?.raceP3 || 1.12),
-        raceSurprise: rSurprise ? getMarketOdds(rSurprise, "raceSurprise") : (existingRoundPred.lockedOdds?.raceSurprise || 1.12),
-        fastest: rFastest ? getMarketOdds(rFastest, "fastest") : (existingRoundPred.lockedOdds?.fastest || 1.45)
+        qualiPole: locks.quali
+          ? (existingLocked.qualiPole || 1.12)
+          : (qPole ? getMarketOdds(qPole, "qualiPole") : (existingLocked.qualiPole || 1.12)),
+        qualiP2: locks.quali
+          ? (existingLocked.qualiP2 || 1.12)
+          : (qP2 ? getMarketOdds(qP2, "qualiP2") : (existingLocked.qualiP2 || 1.12)),
+        qualiP3: locks.quali
+          ? (existingLocked.qualiP3 || 1.12)
+          : (qP3 ? getMarketOdds(qP3, "qualiP3") : (existingLocked.qualiP3 || 1.12)),
+        qualiSurprise: locks.quali
+          ? (existingLocked.qualiSurprise || 1.12)
+          : (qSurprise ? getMarketOdds(qSurprise, "qualiSurprise") : (existingLocked.qualiSurprise || 1.12)),
+        raceP1: locks.race
+          ? (existingLocked.raceP1 || 1.12)
+          : (rP1 ? getMarketOdds(rP1, "raceP1") : (existingLocked.raceP1 || 1.12)),
+        raceP2: locks.race
+          ? (existingLocked.raceP2 || 1.12)
+          : (rP2 ? getMarketOdds(rP2, "raceP2") : (existingLocked.raceP2 || 1.12)),
+        raceP3: locks.race
+          ? (existingLocked.raceP3 || 1.12)
+          : (rP3 ? getMarketOdds(rP3, "raceP3") : (existingLocked.raceP3 || 1.12)),
+        raceSurprise: locks.race
+          ? (existingLocked.raceSurprise || 1.12)
+          : (rSurprise ? getMarketOdds(rSurprise, "raceSurprise") : (existingLocked.raceSurprise || 1.12)),
+        fastest: locks.race
+          ? (existingLocked.fastest || 1.45)
+          : (rFastest ? getMarketOdds(rFastest, "fastest") : (existingLocked.fastest || 1.45))
       };
 
       const playerRef = doc(db, "f1_2026_players", state.username);
@@ -2494,7 +2979,8 @@
 
       await setDoc(doc(db, "f1_2026_state", "season"), {
         drivers: updatedDrivers,
-        races: state.races
+        races: state.races,
+        bettingLocks: state.bettingLocks
       }, { merge: true });
 
       $("fpStatusMsg").textContent = "FP adatok elmentve — a 'Nem ment' beállítások és az egyedi kerekítés mellett minden frissült!";
@@ -2527,6 +3013,10 @@
         const rVal = sel.value ? Number(sel.value) : null;
         favPositions[drvId] = { ...(favPositions[drvId] || {}), race: rVal };
       });
+      document.querySelectorAll(".admin-fav-dnr").forEach((chk) => {
+        const drvId = chk.dataset.drv;
+        favPositions[drvId] = { ...(favPositions[drvId] || {}), didNotRun: Boolean(chk.checked) };
+      });
 
       const updatedDrivers = state.drivers.map((d) => {
         const idx = top10.indexOf(d.id);
@@ -2558,7 +3048,8 @@
 
       await setDoc(doc(db, "f1_2026_state", "season"), {
         drivers: updatedDrivers,
-        races: updatedRaces
+        races: updatedRaces,
+        bettingLocks: state.bettingLocks
       }, { merge: true });
 
       $("resultStatusMsg").textContent = `R${round} futam lezárva, a rendes és a kedvenc bajnokság pontjai is frissültek!`;
@@ -2566,9 +3057,10 @@
 
     document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const targetTab = btn.dataset.tab;
+        if (targetTab === "adminTab" && !isAdmin()) return;
         document.querySelectorAll(".tab-btn[data-tab]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        const targetTab = btn.dataset.tab;
         document.querySelectorAll(".tab-content").forEach((sec) => {
           sec.classList.toggle("hidden", sec.id !== targetTab);
         });
@@ -2585,6 +3077,7 @@
       $("qualiForm").classList.toggle("hidden", phase !== "quali");
       $("raceForm").classList.toggle("hidden", phase !== "race");
       $("favTipForm").classList.toggle("hidden", phase !== "fav");
+      syncStageLockUI();
     }
 
     $("phaseQualiBtn").addEventListener("click", () => setTipPhase("quali"));
@@ -2611,14 +3104,21 @@
       const snap = await getDoc(seasonRef);
       if (!snap.exists()) {
         await setDoc(seasonRef, {
+          seasonId: "2026",
+          driverReplacements: {},
           drivers: DEFAULT_DRIVERS,
-          races: DEFAULT_RACES
+          races: DEFAULT_RACES,
+          bettingLocks: {}
         });
       }
 
       onSnapshot(seasonRef, (docSnap) => {
         if (docSnap.exists()) {
           const data = docSnap.data();
+          if (data.seasonId) state.seasonId = String(data.seasonId);
+          if (data.driverReplacements && typeof data.driverReplacements === "object") {
+            state.driverReplacements = data.driverReplacements;
+          }
           if (Array.isArray(data.drivers)) {
             const merged = DEFAULT_DRIVERS.map((def) => {
               const saved = data.drivers.find((x) => x.id === def.id);
@@ -2635,6 +3135,9 @@
             state.drivers = merged;
           }
           if (Array.isArray(data.races)) state.races = data.races;
+          if (data.bettingLocks && typeof data.bettingLocks === "object") {
+            state.bettingLocks = data.bettingLocks;
+          }
           renderAll();
         }
       });
