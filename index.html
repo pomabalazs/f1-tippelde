@@ -306,6 +306,40 @@
       flex-wrap: wrap;
     }
 
+    .patch-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .patch-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .patch-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--amber);
+      margin-bottom: 4px;
+    }
+
+    .patch-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .patch-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
     .race-list {
       display: flex;
       flex-direction: column;
@@ -673,6 +707,7 @@
       <button class="tab-btn" data-tab="leaderboardTab">Ranglista & Eredmények</button>
       <button class="tab-btn" data-tab="lastRaceTab">Legutóbbi futam</button>
       <button class="tab-btn" data-tab="rulesTab">Szabályzat</button>
+      <button class="tab-btn" data-tab="patchNotesTab">Patch Notes</button>
       <button id="adminTabBtn" class="tab-btn hidden" data-tab="adminTab">Admin</button>
     </div>
 
@@ -1238,6 +1273,18 @@
       </div>
     </section>
 
+    <section id="patchNotesTab" class="tab-content hidden">
+      <div class="grid-1">
+        <div class="card">
+          <div class="card-title">
+            <span>Patch Notes</span>
+            <span class="muted">Legújabb legfelül</span>
+          </div>
+          <div id="patchNotesContainer"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="adminTab" class="tab-content hidden">
       <div class="grid-1">
         <div class="card">
@@ -1361,7 +1408,40 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const ADMIN_USERNAME = "Bazsavokxd";
+    const ADMIN_USERNAME = "Admin";
+
+    const PATCH_NOTES = [
+      {
+        timestamp: "2026. 12. 04. 14:48",
+        title: "Admin fiók javítása és Patch Notes fül",
+        items: [
+          "Az adminisztrátori jogosultság az Admin fiókhoz kötve.",
+          "Új Patch Notes fül a navigációban a legújabb módosítások áttekintéséhez."
+        ]
+      },
+      {
+        timestamp: "2026. 12. 04. 11:04",
+        title: "Kedvenc pilóta bajnokság, helyettesítés és etaponkénti lezárás",
+        items: [
+          "Külön kedvenc bajnokság az FP-átlag (×1,5), időmérő (×2) és futam (×3) helyezéstippjeire; hiányzás/sérülés esetén 0 pont jár a futamra.",
+          "Csapatból való kikerülésnél az admin beállíthat szezon végéig tartó helyettesítőt, új szezon indításakor pedig mindenki szabadon módosíthatja a kedvenc pilótáját.",
+          "Admin fülön külön vezérelhető az Időmérő, Futam és Kedvenc pilóta tippelés lezárása, valamint hozzáadva a Legutóbbi futam nézet."
+        ]
+      }
+    ];
+
+    function renderPatchNotes() {
+      const sorted = [...PATCH_NOTES].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+      $("patchNotesContainer").innerHTML = sorted.map((entry) => `
+        <div class="patch-item">
+          <div class="patch-meta">${entry.timestamp}</div>
+          <div class="patch-title">${entry.title}</div>
+          <ul class="patch-list">
+            ${entry.items.map((pt) => `<li>${pt}</li>`).join("")}
+          </ul>
+        </div>
+      `).join("");
+    }
 
     const F1_POINTS_TABLE = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 
@@ -1835,7 +1915,7 @@
 
       $("authHeading").textContent = isReg ? "Regisztráció" : "Bejelentkezés";
       $("authSubtitle").textContent = isReg
-        ? "Hozz létre új fiókot egyedi felhasználónévvel, legalább 4 karakteres jelszóval és kedvenc pilótával."
+        ? "Hozz létre új játékos fiókot egyedi felhasználónévvel, legalább 4 karakteres jelszóval és kedvenc pilótával."
         : "Lépj be a meglévő fiókodba a felhasználóneveddel és a jelszavaddal.";
 
       $("authTabLogin").classList.toggle("active", !isReg);
@@ -2541,6 +2621,7 @@
       renderRankingTable();
       renderLeaderboard();
       renderLastRaceTab();
+      renderPatchNotes();
       renderAdminFavInputs();
       renderAdminLockPanel();
       syncFavHeaderAndModal();
