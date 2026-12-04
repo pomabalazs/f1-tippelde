@@ -357,6 +357,27 @@
       line-height: 1.5;
     }
 
+    .formula-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+    }
+
+    .formula-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .formula-note {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
     .empty-state {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -495,50 +516,51 @@
 
           <div id="qualiForm">
             <div class="form-row">
-              <label for="qPoleSelect">Pole Pozíció (alap 25p × tippeléskori odds)</label>
+              <label for="qPoleSelect">Pole Pozíció (alap 25p × tippeléskori Pole odds)</label>
               <select id="qPoleSelect"></select>
               <div id="qPoleOddsPreview" class="muted" style="margin-top: 4px;"></div>
             </div>
             <div class="form-grid-2">
               <div class="form-row">
-                <label for="qP2Select">Időmérő P2 (alap 18p × odds)</label>
+                <label for="qP2Select">Időmérő P2 (alap 18p × Quali P2 odds)</label>
                 <select id="qP2Select"></select>
               </div>
               <div class="form-row">
-                <label for="qP3Select">Időmérő P3 (alap 15p × odds)</label>
+                <label for="qP3Select">Időmérő P3 (alap 15p × Quali P3 odds)</label>
                 <select id="qP3Select"></select>
               </div>
             </div>
             <div class="form-row">
-              <label for="qSurpriseSelect">Q3 Meglepetés pilóta (alap 20p × odds)</label>
+              <label for="qSurpriseSelect">Q3 Meglepetés pilóta (alap 20p × Quali meglepetés odds)</label>
               <select id="qSurpriseSelect"></select>
             </div>
           </div>
 
           <div id="raceForm" class="hidden">
             <div class="form-row">
-              <label for="rP1Select">Futamgyőztes P1 (alap 35p × tippeléskori odds)</label>
+              <label for="rP1Select">Futamgyőztes P1 (alap 35p × tippeléskori P1 odds)</label>
               <select id="rP1Select"></select>
               <div id="rP1OddsPreview" class="muted" style="margin-top: 4px;"></div>
             </div>
             <div class="form-grid-2">
               <div class="form-row">
-                <label for="rP2Select">Futam P2 (alap 25p × odds)</label>
+                <label for="rP2Select">Futam P2 (alap 25p × Dobogó odds)</label>
                 <select id="rP2Select"></select>
               </div>
               <div class="form-row">
-                <label for="rP3Select">Futam P3 (alap 20p × odds)</label>
+                <label for="rP3Select">Futam P3 (alap 20p × Dobogó odds)</label>
                 <select id="rP3Select"></select>
               </div>
             </div>
             <div class="form-row">
-              <label for="rSurpriseSelect">Meglepetés pontszerző (tippeléskori odds × szerzett F1-pont)</label>
+              <label for="rSurpriseSelect">Meglepetés pontszerző (odds × F1-pont^1.25)</label>
               <select id="rSurpriseSelect"></select>
               <div id="rSurpriseOddsPreview" class="muted" style="margin-top: 4px;"></div>
             </div>
             <div class="form-row">
-              <label for="rFastestSelect">Leggyorsabb kör (alap 15p × odds)</label>
+              <label for="rFastestSelect">Leggyorsabb kör (alap 15p × FP/Quali alapú odds)</label>
               <select id="rFastestSelect"></select>
+              <div id="rFastestOddsPreview" class="muted" style="margin-top: 4px;"></div>
             </div>
             <div class="form-grid-2">
               <div class="form-row">
@@ -576,7 +598,7 @@
           <button id="saveFpBtn" class="btn btn-primary btn-sm" style="width: auto;">FP adatok mentése és oddsok frissítése</button>
         </div>
         <p class="muted" style="margin-bottom: 12px;">
-          Ha egy pilóta nem vett részt az edzésen (pl. tartalékpilóta ment helyette FP1-ben, vagy nem ül autóba), válaszd a <strong>Nem ment</strong> opciót — így nem torzítja az erejét és az oddsát.
+          Ha egy pilóta nem vett részt az edzésen (pl. tartalékpilóta ment helyette FP1-ben, vagy nem ül autóba), válaszd a <strong>Nem ment</strong> opciót — így nem torzítja az erejét és az oddsát. Felső odds-limit nincs.
         </p>
         <div id="fpStatusMsg" class="status-banner" style="margin-bottom: 10px;"></div>
         <div style="overflow-x: auto;">
@@ -590,7 +612,7 @@
                 <th>FP2</th>
                 <th>FP3</th>
                 <th>Erő</th>
-                <th>Aktuális Odds</th>
+                <th>P1 / Leggyorsabb Odds</th>
               </tr>
             </thead>
             <tbody id="rankingTableBody"></tbody>
@@ -718,30 +740,35 @@
     </section>
 
     <section id="rulesTab" class="tab-content hidden">
-      <div class="grid-2">
+      <div class="tabs" style="margin-bottom: 14px;">
+        <button type="button" id="rulesSubGeneralBtn" class="tab-btn active btn-sm">Általános szabályok</button>
+        <button type="button" id="rulesSubScoringBtn" class="tab-btn btn-sm">Pontszámítás</button>
+      </div>
+
+      <div id="rulesGeneralView" class="grid-2">
         <div class="card">
           <div class="card-title">
             <span>Belépés, Oddsok & Rögzítés</span>
           </div>
           <ul class="rules-list">
             <li>
-              <strong>Fiók és belépés:</strong> A <em>Regisztráció</em> fülön hozhatod létre a fiókodat egyedi felhasználónévvel és legalább 4 karakteres jelszóval, a <em>Bejelentkezés</em> fülön pedig bármelyik eszközről beléphetsz a meglévő adataiddal.
+              <strong>Fiók és belépés:</strong> Külön <em>Bejelentkezés</em> és <em>Regisztráció</em> fül, valamint a jelszó blokk alatti váltógomb segít az átlépésben. Regisztrációnál foglalt névnél <em>„A felhasználónév már foglalt!”</em>, bejelentkezésnél nem létező névnél <em>„Nincs ilyen felhasználó!”</em> üzenet jelenik meg.
             </li>
             <li>
-              <strong>Dinamikus élő oddsok (1.12x – 120.00x):</strong> Minden pilóta szorzója a szezonbeli pontszámából (a listavezetőtől való lemaradásából) és az aktuális erősorrendjéből (utolsó 5 futam súlyozott formája + szabadedzések) számolódik.
+              <strong>Kategóriánkénti oddsok (alsó limit: 1.12x, felső limit nincs):</strong> A futamgyőzelem és pole teljes szorzóval számol, a dobogó (P2/P3) és a meglepetés pontszerző külön súlyozással, a <em>leggyorsabb kör</em> pedig kizárólag a szabadedzések (FP1–FP3) és az időmérő-forma alapján kap szorzót.
             </li>
             <li>
-              <strong>Odds-rögzítés (Lock):</strong> A <em>Tipp mentése aktuális oddsokkal</em> gombra kattintva az adott pillanatban érvényes szorzók rögzülnek a tippedhez. Ha később az edzések után változnak az oddsok, a már mentett tipped szorzója nem romlik el (új mentésnél az aktuális szorzó lép életbe).
+              <strong>Szabadedzések (FP1–FP3) és sprintek:</strong> Ha egy pilóta nem ment az edzésen, a <em>Nem ment</em> opcióval kizárható, így nem torzítja az erejét. A sprint hétvégék a legutóbbi 5 futamban nem érintettek, így azokat a következő szezonra visszük át.
             </li>
             <li>
-              <strong>Eredmények és ranglista:</strong> A pontok a futam hivatalos lezárása után kerülnek jóváírásra, és valós időben frissülnek a közös ranglistán.
+              <strong>Odds-rögzítés (Lock):</strong> A <em>Tipp mentése aktuális oddsokkal</em> gombra kattintva az adott pillanatban érvényes szorzók rögzülnek a tippedhez.
             </li>
           </ul>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span>Pontozási Rendszer</span>
+            <span>Pontozási Táblázat</span>
           </div>
           <table>
             <thead>
@@ -753,35 +780,31 @@
             <tbody>
               <tr>
                 <td><strong>Időmérő Pole</strong></td>
-                <td><span class="green-highlight">25 pont × rögzített odds</span></td>
+                <td><span class="green-highlight">25 pont × rögzített Pole odds</span></td>
               </tr>
               <tr>
-                <td><strong>Időmérő P2</strong></td>
-                <td><span class="green-highlight">18 pont × rögzített odds</span></td>
+                <td><strong>Időmérő P2 / P3</strong></td>
+                <td><span class="green-highlight">18p / 15p × rögzített Quali P2/P3 odds</span></td>
               </tr>
               <tr>
-                <td><strong>Időmérő P3</strong></td>
-                <td><span class="green-highlight">15 pont × rögzített odds</span></td>
+                <td><strong>Q3 Meglepetés</strong></td>
+                <td><span class="green-highlight">20 pont × rögzített Q3 meglepetés odds</span></td>
               </tr>
               <tr>
                 <td><strong>Futamgyőztes (P1)</strong></td>
-                <td><span class="green-highlight">35 pont × rögzített odds</span></td>
+                <td><span class="green-highlight">35 pont × rögzített P1 odds</span></td>
               </tr>
               <tr>
-                <td><strong>Futam P2</strong></td>
-                <td><span class="green-highlight">25 pont × rögzített odds</span></td>
-              </tr>
-              <tr>
-                <td><strong>Futam P3</strong></td>
-                <td><span class="green-highlight">20 pont × rögzített odds</span></td>
+                <td><strong>Futam P2 / P3</strong></td>
+                <td><span class="green-highlight">25p / 20p × rögzített Dobogó odds</span></td>
               </tr>
               <tr>
                 <td><strong>Meglepetés pontszerző</strong></td>
-                <td><span class="green-highlight">Rögzített odds × szerzett F1-pont</span> (Top 10: 25–1p)</td>
+                <td><span class="green-highlight">Rögzített odds × (szerzett_f1_pont)<sup>1.25</sup></span></td>
               </tr>
               <tr>
                 <td><strong>Leggyorsabb kör</strong></td>
-                <td><span class="green-highlight">15 pont × rögzített odds</span></td>
+                <td><span class="green-highlight">15 pont × rögzített Gyors kör odds</span> (FP1–FP3 + időmérő alapú)</td>
               </tr>
               <tr>
                 <td><strong>Safety Car</strong></td>
@@ -793,6 +816,68 @@
               </tr>
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <div id="rulesScoringView" class="grid-2 hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>Erősorrend és Forma Képletei</span>
+          </div>
+
+          <div class="formula-card">
+            <div class="formula-title">1. Futamforma pontszám (1× – 5× súlyozás)</div>
+            $$\text{forma\_pontszam} = \frac{\sum_{\text{sorszam}=1}^{n} \bigl(23 - \text{korlatozott\_helyezes}_{\text{sorszam}}\bigr) \cdot \text{sorszam}}{\sum_{\text{sorszam}=1}^{n} \text{sorszam}}$$
+            <div class="formula-note">
+              A legfrissebb futam kapja a legnagyobb súlyt (például 5 futamnál az 1., 2., 3., 4. és 5. verseny súlya rendre 1×, 2×, 3×, 4× és 5×), ahol $\text{korlatozott\_helyezes} \in [1, 22]$.
+            </div>
+          </div>
+
+          <div class="formula-card">
+            <div class="formula-title">2. Szabadedzés pontszám (FP1–FP3)</div>
+            $$\text{atlag\_edzes\_helyezes} = \frac{\sum_{\text{edzes}=1}^{\text{edzesek\_szama}} \text{edzes\_helyezes}_{\text{edzes}}}{\text{edzesek\_szama}}$$
+            $$\text{edzes\_pontszam} = 23 - \text{kerekített\_atlag\_edzes\_helyezes}$$
+            <div class="formula-note">
+              Csak a ténylegesen teljesített („Nem ment”-től eltérő) edzések számítanak; ha nincs edzésadat, az érték megegyezik a <code>forma_pontszam</code>-mal.
+            </div>
+          </div>
+
+          <div class="formula-card" style="margin-bottom: 0;">
+            <div class="formula-title">3. Végső erőpontszám és időmérő-tempó</div>
+            $$\text{ero\_pontszam} = \text{forma\_pontszam} \cdot 0{,}60 + \text{edzes\_pontszam} \cdot 0{,}40$$
+            $$\text{idomero\_tempo} = \text{edzes\_pontszam} \cdot 0{,}65 + \text{forma\_pontszam} \cdot 0{,}35$$
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Oddsok és Meglepetés Pontszerző Képletei</span>
+          </div>
+
+          <div class="formula-card">
+            <div class="formula-title">4. Alap futam-odds (felső korlát nélkül)</div>
+            $$\text{pont\_hatrany\_szorzo} = \left(\frac{\text{vezeto\_pontszam} - \text{pilota\_pontszam}}{24}\right)^{1{,}35}$$
+            $$\text{alap\_futam\_odds} = \max\Bigl(1{,}12;\ \bigl(1{,}12 + \text{pont\_hatrany\_szorzo}\bigr) \cdot \bigl(1 + \text{ero\_rangsor\_index} \cdot 0{,}035\bigr)\Bigr)$$
+            <div class="formula-note">
+              Nincs felső limit: minél nagyobb a pontlemaradás és minél gyengébb az erősorrendi helyezés, annál magasabb a szorzó (pl. Bottas vagy Stroll pontszerzésénél).
+            </div>
+          </div>
+
+          <div class="formula-card">
+            <div class="formula-title">5. Leggyorsabb kör odds (FP1–FP3 és időmérő alapú)</div>
+            $$\text{gyors\_kor\_odds} = \max\Bigl(1{,}12;\ 1{,}45 \cdot \bigl(1 + \text{idomero\_rangsor\_index} \cdot 0{,}16\bigr)\Bigr)$$
+            <div class="formula-note">
+              A szezonbeli pontlemaradás helyett az edzés- és időmérő-tempó szerinti sorrend határozza meg.
+            </div>
+          </div>
+
+          <div class="formula-card" style="margin-bottom: 0;">
+            <div class="formula-title">6. Exponenciális meglepetés pontszerző jutalom</div>
+            $$\text{meglepetes\_pont} = \text{kerekített}\Bigl(\text{rogzitett\_odds} \cdot \bigl(\text{szerzett\_f1\_pont}\bigr)^{1{,}25}\Bigr)$$
+            <div class="formula-note">
+              A <code>1.25</code>-ös kitevő miatt a középmezőny mellett a mezőny végéről érkező pontszerzés is kiugróan sok pontot ér.
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -935,28 +1020,36 @@
       return found ? `${found.name} (${found.id})` : driverId;
     }
 
-    function computePowerScore(d) {
-      let formPts = 10;
-      if (d.recent && d.recent.length > 0) {
-        let sum = 0, wSum = 0;
-        d.recent.forEach((pos, idx) => {
-          const w = idx + 1;
-          const clamped = Math.min(Math.max(pos, 1), 22);
-          sum += (23 - clamped) * w;
-          wSum += w;
-        });
-        formPts = sum / wSum;
-      }
+    function computeFormScore(d) {
+      if (!d.recent || d.recent.length === 0) return 10;
+      let sum = 0, wSum = 0;
+      d.recent.forEach((pos, idx) => {
+        const w = idx + 1;
+        const clamped = Math.min(Math.max(pos, 1), 22);
+        sum += (23 - clamped) * w;
+        wSum += w;
+      });
+      return sum / wSum;
+    }
 
+    function computeFpScore(d, fallbackScore = 10) {
       const fps = [d.fp1, d.fp2, d.fp3].filter((x) => typeof x === "number");
-      let fpPts = formPts;
-      if (fps.length > 0) {
-        const avgFp = fps.reduce((a, b) => a + b, 0) / fps.length;
-        const clampedFp = Math.min(Math.max(Math.round(avgFp), 1), 22);
-        fpPts = 23 - clampedFp;
-      }
+      if (fps.length === 0) return fallbackScore;
+      const avgFp = fps.reduce((a, b) => a + b, 0) / fps.length;
+      const clampedFp = Math.min(Math.max(Math.round(avgFp), 1), 22);
+      return 23 - clampedFp;
+    }
 
+    function computePowerScore(d) {
+      const formPts = computeFormScore(d);
+      const fpPts = computeFpScore(d, formPts);
       return Number((formPts * 0.6 + fpPts * 0.4).toFixed(2));
+    }
+
+    function computeQualiPaceScore(d) {
+      const formPts = computeFormScore(d);
+      const fpPts = computeFpScore(d, formPts);
+      return Number((fpPts * 0.65 + formPts * 0.35).toFixed(2));
     }
 
     function getRankedDrivers() {
@@ -965,8 +1058,8 @@
         .sort((a, b) => (b.seasonPts ?? 0) - (a.seasonPts ?? 0) || b.power - a.power);
     }
 
-    function getLiveOdds(driverId) {
-      if (!driverId) return 1.0;
+    function getBaseRaceOdds(driverId) {
+      if (!driverId) return 1.12;
       const driver = state.drivers.find((d) => d.id === driverId);
       if (!driver) return 1.5;
 
@@ -983,7 +1076,62 @@
       const powerFactor = 1 + powerIdx * 0.035;
 
       const rawOdds = (1.12 + pointMultiplier) * powerFactor;
-      return Number(Math.min(Math.max(rawOdds, 1.12), 120).toFixed(2));
+      return Number(Math.max(rawOdds, 1.12).toFixed(2));
+    }
+
+    function getQualiOdds(driverId, role = "pole") {
+      if (!driverId) return 1.12;
+      const driver = state.drivers.find((d) => d.id === driverId);
+      if (!driver) return 1.5;
+
+      const rankedByQuali = [...state.drivers]
+        .map((d) => ({ id: d.id, score: computeQualiPaceScore(d) }))
+        .sort((a, b) => b.score - a.score);
+      const idx = Math.max(0, rankedByQuali.findIndex((x) => x.id === driverId));
+      const maxPts = Math.max(1, ...state.drivers.map((d) => d.seasonPts ?? 0));
+      const deficitFactor = Math.pow(Math.max(0, maxPts - (driver.seasonPts ?? 0)) / 36, 1.2);
+
+      const raw = (1.15 + deficitFactor * 0.55) * (1 + idx * 0.14);
+
+      if (role === "p2" || role === "p3") {
+        return Number(Math.max(1.12, 1 + (raw - 1) * 0.68).toFixed(2));
+      }
+      if (role === "surprise") {
+        return Number(Math.max(1.12, 1 + (raw - 1) * 0.85).toFixed(2));
+      }
+      return Number(Math.max(raw, 1.12).toFixed(2));
+    }
+
+    function getFastestLapOdds(driverId) {
+      if (!driverId) return 1.12;
+      const driver = state.drivers.find((d) => d.id === driverId);
+      if (!driver) return 2.0;
+
+      const rankedByQuali = [...state.drivers]
+        .map((d) => ({ id: d.id, score: computeQualiPaceScore(d) }))
+        .sort((a, b) => b.score - a.score);
+      const idx = Math.max(0, rankedByQuali.findIndex((x) => x.id === driverId));
+
+      const raw = 1.45 * (1 + idx * 0.16);
+      return Number(Math.max(raw, 1.12).toFixed(2));
+    }
+
+    function getMarketOdds(driverId, market = "raceP1") {
+      if (!driverId) return 1.12;
+      if (market === "fastest") return getFastestLapOdds(driverId);
+      if (market === "qualiPole") return getQualiOdds(driverId, "pole");
+      if (market === "qualiP2") return getQualiOdds(driverId, "p2");
+      if (market === "qualiP3") return getQualiOdds(driverId, "p3");
+      if (market === "qualiSurprise") return getQualiOdds(driverId, "surprise");
+
+      const base = getBaseRaceOdds(driverId);
+      if (market === "raceP2" || market === "raceP3") {
+        return Number(Math.max(1.12, 1 + (base - 1) * 0.45).toFixed(2));
+      }
+      if (market === "raceSurprise") {
+        return Number(Math.max(1.12, 1 + (base - 1) * 0.72).toFixed(2));
+      }
+      return base;
     }
 
     function getEarnedF1Points(result, driverId) {
@@ -998,6 +1146,11 @@
       return 0;
     }
 
+    function computeSurprisePoints(odds, f1Pts) {
+      if (!f1Pts || f1Pts <= 0) return 0;
+      return Math.round(odds * Math.pow(f1Pts, 1.25));
+    }
+
     function computeRacePointsForPlayer(player, race) {
       if (!player || !player.predictions || !race || !race.done || !race.result) return 0;
       const pred = player.predictions[race.round];
@@ -1008,35 +1161,38 @@
       const locked = pred.lockedOdds || {};
 
       if (pred.quali?.pole && res.pole && pred.quali.pole === res.pole) {
-        pts += Math.round(25 * (locked.qualiPole || getLiveOdds(pred.quali.pole)));
+        pts += Math.round(25 * (locked.qualiPole || getMarketOdds(pred.quali.pole, "qualiPole")));
       }
       if (pred.quali?.p2 && res.p2 && pred.quali.p2 === res.p2) {
-        pts += Math.round(18 * (locked.qualiP2 || getLiveOdds(pred.quali.p2)));
+        pts += Math.round(18 * (locked.qualiP2 || getMarketOdds(pred.quali.p2, "qualiP2")));
       }
       if (pred.quali?.p3 && res.p3 && pred.quali.p3 === res.p3) {
-        pts += Math.round(15 * (locked.qualiP3 || getLiveOdds(pred.quali.p3)));
+        pts += Math.round(15 * (locked.qualiP3 || getMarketOdds(pred.quali.p3, "qualiP3")));
+      }
+      if (pred.quali?.surprise && res.pole && pred.quali.surprise === res.pole) {
+        pts += Math.round(20 * (locked.qualiSurprise || getMarketOdds(pred.quali.surprise, "qualiSurprise")));
       }
 
       if (pred.race?.p1 && res.p1 && pred.race.p1 === res.p1) {
-        pts += Math.round(35 * (locked.raceP1 || getLiveOdds(pred.race.p1)));
+        pts += Math.round(35 * (locked.raceP1 || getMarketOdds(pred.race.p1, "raceP1")));
       }
       if (pred.race?.p2 && res.p2 && pred.race.p2 === res.p2) {
-        pts += Math.round(25 * (locked.raceP2 || getLiveOdds(pred.race.p2)));
+        pts += Math.round(25 * (locked.raceP2 || getMarketOdds(pred.race.p2, "raceP2")));
       }
       if (pred.race?.p3 && res.p3 && pred.race.p3 === res.p3) {
-        pts += Math.round(20 * (locked.raceP3 || getLiveOdds(pred.race.p3)));
+        pts += Math.round(20 * (locked.raceP3 || getMarketOdds(pred.race.p3, "raceP3")));
       }
 
       if (pred.race?.surprise) {
         const f1Pts = getEarnedF1Points(res, pred.race.surprise);
         if (f1Pts > 0) {
-          const surOdds = locked.raceSurprise || getLiveOdds(pred.race.surprise);
-          pts += Math.round(surOdds * f1Pts);
+          const surOdds = locked.raceSurprise || getMarketOdds(pred.race.surprise, "raceSurprise");
+          pts += computeSurprisePoints(surOdds, f1Pts);
         }
       }
 
       if (pred.race?.fastest && res.fastest && pred.race.fastest === res.fastest) {
-        pts += Math.round(15 * (locked.fastest || getLiveOdds(pred.race.fastest)));
+        pts += Math.round(15 * (locked.fastest || getMarketOdds(pred.race.fastest, "fastest")));
       }
       if (typeof pred.race?.sc === "boolean" && pred.race.sc === res.sc) {
         pts += 10;
@@ -1158,8 +1314,17 @@
         const el = $(id);
         if (!el) return;
         const currentVal = el.value;
+        let market = "raceP1";
+        if (id === "qPoleSelect") market = "qualiPole";
+        else if (id === "qP2Select") market = "qualiP2";
+        else if (id === "qP3Select") market = "qualiP3";
+        else if (id === "qSurpriseSelect") market = "qualiSurprise";
+        else if (id === "rP2Select" || id === "rP3Select") market = "raceP2";
+        else if (id === "rSurpriseSelect") market = "raceSurprise";
+        else if (id === "rFastestSelect") market = "fastest";
+
         el.innerHTML = `<option value="">-- Válassz pilótát --</option>` + ranked.map((d) => {
-          const odds = getLiveOdds(d.id).toFixed(2);
+          const odds = getMarketOdds(d.id, market).toFixed(2);
           return `<option value="${d.id}">${d.name} (${d.id}) • ${d.seasonPts ?? 0}p • ${odds}x</option>`;
         }).join("");
         if (currentVal) el.value = currentVal;
@@ -1234,7 +1399,8 @@
           return `R${rnd} (${rObj ? rObj.name : "Futam"})`;
         });
 
-      const surOdds = (locked.raceSurprise || getLiveOdds(rSurprise)).toFixed(2);
+      const surOdds = (locked.raceSurprise || getMarketOdds(rSurprise, "raceSurprise")).toFixed(2);
+      const fastOdds = (locked.fastest || getMarketOdds(rFastest, "fastest")).toFixed(2);
 
       $("myPicksOverview").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1244,7 +1410,7 @@
         <div class="picks-grid">
           <div class="pick-chip">
             <span class="k">Időmérő Pole</span>
-            <span class="v">${driverLabel(qPole)} <span class="muted">(${(locked.qualiPole || getLiveOdds(qPole)).toFixed(2)}x)</span></span>
+            <span class="v">${driverLabel(qPole)} <span class="muted">(${(locked.qualiPole || getMarketOdds(qPole, "qualiPole")).toFixed(2)}x)</span></span>
           </div>
           <div class="pick-chip">
             <span class="k">Időmérő P2 / P3</span>
@@ -1256,7 +1422,7 @@
           </div>
           <div class="pick-chip">
             <span class="k">Futam P1</span>
-            <span class="v">${driverLabel(rP1)} <span class="muted">(${(locked.raceP1 || getLiveOdds(rP1)).toFixed(2)}x)</span></span>
+            <span class="v">${driverLabel(rP1)} <span class="muted">(${(locked.raceP1 || getMarketOdds(rP1, "raceP1")).toFixed(2)}x)</span></span>
           </div>
           <div class="pick-chip">
             <span class="k">Futam P2 / P3</span>
@@ -1264,11 +1430,11 @@
           </div>
           <div class="pick-chip">
             <span class="k">Meglepetés pontszerző</span>
-            <span class="v">${driverLabel(rSurprise)} <span class="muted">(${surOdds}x × F1-pt)</span></span>
+            <span class="v">${driverLabel(rSurprise)} <span class="muted">(${surOdds}x exp)</span></span>
           </div>
           <div class="pick-chip">
             <span class="k">Leggyorsabb / SC / DNF</span>
-            <span class="v">${driverLabel(rFastest)} • ${rSc ? "SC: Igen" : "SC: Nem"} • DNF: ${rDnf}</span>
+            <span class="v">${driverLabel(rFastest)} <span class="muted">(${fastOdds}x)</span> • ${rSc ? "SC: Igen" : "SC: Nem"} • DNF: ${rDnf}</span>
           </div>
         </div>
       `;
@@ -1277,21 +1443,26 @@
     function updateOddsPreviews() {
       const poleVal = $("qPoleSelect").value;
       $("qPoleOddsPreview").textContent = poleVal
-        ? `Aktuális odds most: ${getLiveOdds(poleVal).toFixed(2)}x (mentéskor ez rögzül a tippre)`
+        ? `Aktuális Pole odds: ${getMarketOdds(poleVal, "qualiPole").toFixed(2)}x (mentéskor rögzül)`
         : "";
 
       const p1Val = $("rP1Select").value;
       $("rP1OddsPreview").textContent = p1Val
-        ? `Aktuális odds most: ${getLiveOdds(p1Val).toFixed(2)}x (mentéskor ez rögzül a tippre)`
+        ? `Aktuális P1 odds: ${getMarketOdds(p1Val, "raceP1").toFixed(2)}x (mentéskor rögzül)`
         : "";
 
       const surVal = $("rSurpriseSelect").value;
       if (surVal) {
-        const o = getLiveOdds(surVal);
-        $("rSurpriseOddsPreview").textContent = `Odds: ${o.toFixed(2)}x → 10. hely (1p) = ${Math.round(o * 1)}p | 6. hely (8p) = ${Math.round(o * 8)}p | 1. hely (25p) = ${Math.round(o * 25)}p`;
+        const o = getMarketOdds(surVal, "raceSurprise");
+        $("rSurpriseOddsPreview").textContent = `Odds: ${o.toFixed(2)}x → 10. hely (1p) = ${computeSurprisePoints(o, 1)}p | 6. hely (8p) = ${computeSurprisePoints(o, 8)}p | 1. hely (25p) = ${computeSurprisePoints(o, 25)}p`;
       } else {
         $("rSurpriseOddsPreview").textContent = "";
       }
+
+      const fastVal = $("rFastestSelect").value;
+      $("rFastestOddsPreview").textContent = fastVal
+        ? `FP1–FP3 + időmérő alapú gyors kör odds: ${getMarketOdds(fastVal, "fastest").toFixed(2)}x`
+        : "";
 
       renderMyPicksOverview();
     }
@@ -1325,9 +1496,10 @@
       if (locked && Object.keys(locked).length > 0) {
         $("lockedOddsSummary").innerHTML = `
           <strong>Rögzített oddsok a tippelésed pillanatából:</strong><br/>
-          Pole: <strong>${(locked.qualiPole || 1).toFixed(2)}x</strong> •
-          Futam P1: <strong>${(locked.raceP1 || 1).toFixed(2)}x</strong> •
-          Meglepetés pontszerző: <strong>${(locked.raceSurprise || 1).toFixed(2)}x</strong>
+          Pole: <strong>${(locked.qualiPole || 1.12).toFixed(2)}x</strong> •
+          Futam P1: <strong>${(locked.raceP1 || 1.12).toFixed(2)}x</strong> •
+          Meglepetés: <strong>${(locked.raceSurprise || 1.12).toFixed(2)}x</strong> •
+          Gyors kör: <strong>${(locked.fastest || 1.12).toFixed(2)}x</strong>
         `;
       } else {
         $("lockedOddsSummary").textContent = "Még nincs mentett tipp erre a futamra. Mentéskor az aktuális oddsok fixálódnak.";
@@ -1362,7 +1534,8 @@
       const admin = isAdmin();
 
       $("rankingTableBody").innerHTML = ranked.map((d, idx) => {
-        const odds = getLiveOdds(d.id).toFixed(2);
+        const p1Odds = getMarketOdds(d.id, "raceP1").toFixed(2);
+        const fastOdds = getMarketOdds(d.id, "fastest").toFixed(2);
         return `
           <tr>
             <td><strong>#${idx + 1}</strong></td>
@@ -1372,7 +1545,10 @@
             <td>${renderFpCell(d, "fp2", admin)}</td>
             <td>${renderFpCell(d, "fp3", admin)}</td>
             <td>${d.power.toFixed(1)}</td>
-            <td><span class="odds-badge">${odds}x</span></td>
+            <td>
+              <span class="odds-badge">P1: ${p1Odds}x</span>
+              <span class="odds-badge">FL: ${fastOdds}x</span>
+            </td>
           </tr>
         `;
       }).join("");
@@ -1411,6 +1587,20 @@
       renderLastRaceTab();
       applyAdminPermissions();
     }
+
+    $("rulesSubGeneralBtn").addEventListener("click", () => {
+      $("rulesSubGeneralBtn").classList.add("active");
+      $("rulesSubScoringBtn").classList.remove("active");
+      $("rulesGeneralView").classList.remove("hidden");
+      $("rulesScoringView").classList.add("hidden");
+    });
+
+    $("rulesSubScoringBtn").addEventListener("click", () => {
+      $("rulesSubScoringBtn").classList.add("active");
+      $("rulesSubGeneralBtn").classList.remove("active");
+      $("rulesScoringView").classList.remove("hidden");
+      $("rulesGeneralView").classList.add("hidden");
+    });
 
     $("authTabLogin").addEventListener("click", () => setAuthMode("login"));
     $("authTabRegister").addEventListener("click", () => setAuthMode("register"));
@@ -1521,14 +1711,15 @@
 
       const existingRoundPred = state.players[state.username]?.predictions?.[round] || {};
       const lockedOdds = {
-        qualiPole: qPole ? getLiveOdds(qPole) : (existingRoundPred.lockedOdds?.qualiPole || 1.0),
-        qualiP2: qP2 ? getLiveOdds(qP2) : (existingRoundPred.lockedOdds?.qualiP2 || 1.0),
-        qualiP3: qP3 ? getLiveOdds(qP3) : (existingRoundPred.lockedOdds?.qualiP3 || 1.0),
-        raceP1: rP1 ? getLiveOdds(rP1) : (existingRoundPred.lockedOdds?.raceP1 || 1.0),
-        raceP2: rP2 ? getLiveOdds(rP2) : (existingRoundPred.lockedOdds?.raceP2 || 1.0),
-        raceP3: rP3 ? getLiveOdds(rP3) : (existingRoundPred.lockedOdds?.raceP3 || 1.0),
-        raceSurprise: rSurprise ? getLiveOdds(rSurprise) : (existingRoundPred.lockedOdds?.raceSurprise || 1.0),
-        fastest: rFastest ? getLiveOdds(rFastest) : (existingRoundPred.lockedOdds?.fastest || 1.0)
+        qualiPole: qPole ? getMarketOdds(qPole, "qualiPole") : (existingRoundPred.lockedOdds?.qualiPole || 1.12),
+        qualiP2: qP2 ? getMarketOdds(qP2, "qualiP2") : (existingRoundPred.lockedOdds?.qualiP2 || 1.12),
+        qualiP3: qP3 ? getMarketOdds(qP3, "qualiP3") : (existingRoundPred.lockedOdds?.qualiP3 || 1.12),
+        qualiSurprise: qSurprise ? getMarketOdds(qSurprise, "qualiSurprise") : (existingRoundPred.lockedOdds?.qualiSurprise || 1.12),
+        raceP1: rP1 ? getMarketOdds(rP1, "raceP1") : (existingRoundPred.lockedOdds?.raceP1 || 1.12),
+        raceP2: rP2 ? getMarketOdds(rP2, "raceP2") : (existingRoundPred.lockedOdds?.raceP2 || 1.12),
+        raceP3: rP3 ? getMarketOdds(rP3, "raceP3") : (existingRoundPred.lockedOdds?.raceP3 || 1.12),
+        raceSurprise: rSurprise ? getMarketOdds(rSurprise, "raceSurprise") : (existingRoundPred.lockedOdds?.raceSurprise || 1.12),
+        fastest: rFastest ? getMarketOdds(rFastest, "fastest") : (existingRoundPred.lockedOdds?.fastest || 1.12)
       };
 
       const playerRef = doc(db, "f1_2026_players", state.username);
