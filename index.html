@@ -25,10 +25,13 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: radial-gradient(circle at top, #181d2a 0%, var(--bg) 55%);
+      background:
+        linear-gradient(90deg, rgba(225, 6, 0, 0.04) 0%, transparent 18%, transparent 82%, rgba(39, 244, 210, 0.04) 100%),
+        radial-gradient(circle at top, #181d2a 0%, var(--bg) 55%);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.45;
+      font-variant-numeric: tabular-nums;
     }
 
     .container {
@@ -53,6 +56,36 @@
       border-radius: 18px;
       padding: 28px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 3px solid var(--amber);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .lock-warning {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #fca5a5;
+      font-weight: 700;
     }
 
     .auth-tabs {
@@ -179,6 +212,7 @@
       gap: 14px;
       background: var(--card);
       border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
       border-radius: 16px;
       padding: 16px 20px;
       margin-bottom: 18px;
@@ -194,6 +228,27 @@
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
+    }
+
+    @keyframes blinkExclamation {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.25; transform: scale(0.9); }
+    }
+
+    .alert-blink-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(239, 68, 68, 0.65);
+      background: rgba(239, 68, 68, 0.22);
+      color: #f87171;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      animation: blinkExclamation 0.9s infinite;
     }
 
     .tabs {
@@ -226,6 +281,13 @@
       gap: 16px;
     }
 
+    .grid-1 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      max-width: 860px;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -241,6 +303,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .race-list {
@@ -291,6 +354,11 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
 
     .odds-box {
       background: var(--card-2);
@@ -333,6 +401,11 @@
       font-weight: 800;
     }
 
+    .amber-highlight {
+      color: var(--amber);
+      font-weight: 800;
+    }
+
     .odds-badge {
       display: inline-block;
       background: var(--amber-soft);
@@ -361,21 +434,69 @@
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-      font-size: 13.5px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      font-size: 14px;
     }
 
     .formula-title {
       font-weight: 800;
-      margin-bottom: 6px;
+      font-size: 15px;
+      margin-bottom: 10px;
       color: var(--text);
     }
 
+    .math-block {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 8px 0;
+      font-size: 14px;
+      overflow-x: auto;
+    }
+
+    .math-var {
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .math-fraction {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+    }
+
+    .math-num {
+      padding: 0 8px 4px;
+      border-bottom: 1.5px solid var(--muted);
+      text-align: center;
+    }
+
+    .math-den {
+      padding: 4px 8px 0;
+      text-align: center;
+      color: #cbd5e1;
+    }
+
+    .math-sup {
+      font-size: 11px;
+      vertical-align: super;
+      color: var(--amber);
+      font-weight: 800;
+    }
+
     .formula-note {
-      margin-top: 6px;
+      margin-top: 8px;
       color: var(--muted);
-      font-size: 12.5px;
+      font-size: 13px;
+      line-height: 1.5;
     }
 
     .empty-state {
@@ -439,6 +560,29 @@
   </style>
 </head>
 <body>
+  <div id="favDriverModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="favModalTitle">
+    <div class="modal-card">
+      <div class="badge-live" style="background: var(--amber-soft); color: var(--amber);">
+        ⭐ Kedvenc pilóta kötelező
+      </div>
+      <h2 id="favModalTitle" style="font-size: 20px; font-weight: 800; margin-bottom: 6px;">
+        Válaszd ki a kedvenc pilótádat!
+      </h2>
+      <p id="favModalSubtitle" class="subtitle" style="margin-bottom: 16px;">
+        Ehhez a fiókhoz még nincs kedvenc pilóta beállítva. Válassz ki egyet a Kedvenc bajnoksághoz.
+      </p>
+      <div class="form-row">
+        <label for="favModalSelect">Kedvenc pilóta</label>
+        <select id="favModalSelect"></select>
+        <div class="lock-warning">Figyelem: a kedvenc pilóta kiválasztás után végleges, nem változtatható!</div>
+      </div>
+      <button type="button" id="saveFavModalBtn" class="btn btn-primary">
+        Kedvenc pilóta véglegesítése
+      </button>
+      <div id="favModalError" class="error-msg"></div>
+    </div>
+  </div>
+
   <div id="loginScreen" class="login-screen">
     <div class="login-card">
       <div class="badge-live"><span class="dot"></span> F1 2026 • Élő Online Tippelde</div>
@@ -461,6 +605,12 @@
         <input id="passwordInput" type="password" maxlength="40" placeholder="••••" autocomplete="current-password" />
       </div>
 
+      <div id="registerFavBlock" class="form-row hidden">
+        <label for="registerFavSelect">Kedvenc pilóta (regisztrációhoz kötelező)</label>
+        <select id="registerFavSelect"></select>
+        <div class="lock-warning">Figyelem: a kedvenc pilóta kiválasztás után végleges, nem változtatható!</div>
+      </div>
+
       <button id="joinBtn" class="btn btn-primary">Bejelentkezés</button>
       <div id="loginError" class="error-msg"></div>
 
@@ -479,8 +629,13 @@
         <h1 style="font-size: 20px; margin: 0;">F1 2026 Tippelde — Dinamikus Oddsokkal</h1>
       </div>
       <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-        <div class="user-pill">👤 <span id="currentUserLabel"></span></div>
+        <div class="user-pill">
+          👤 <span id="currentUserLabel"></span>
+          <button type="button" id="missingFavBlinkBtn" class="alert-blink-btn hidden" title="Hiányzik a kedvenc pilóta! Kattints a kiválasztáshoz.">!</button>
+        </div>
+        <div class="user-pill">⭐ <span id="headerFavDriverLabel">-</span></div>
         <div class="user-pill">🏆 <span id="userTotalPointsLabel">0</span> pont</div>
+        <div class="user-pill">⭐ <span id="userFavPointsLabel">0</span> kedvenc p</div>
         <button id="logoutBtn" class="btn btn-secondary btn-sm">Kilépés</button>
       </div>
     </div>
@@ -488,7 +643,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="tipsTab">Időmérő & Futam Tippek</button>
       <button class="tab-btn" data-tab="rankingTab">Erősorrend, FP & Élő Oddsok</button>
-      <button class="tab-btn" data-tab="leaderboardTab">Közös Ranglista & Eredmények</button>
+      <button class="tab-btn" data-tab="leaderboardTab">Ranglista & Eredmények</button>
       <button class="tab-btn" data-tab="lastRaceTab">Legutóbbi futam</button>
       <button class="tab-btn" data-tab="rulesTab">Szabályzat</button>
     </div>
@@ -512,6 +667,7 @@
           <div class="tabs" style="margin-bottom: 12px;">
             <button id="phaseQualiBtn" class="tab-btn active btn-sm">Időmérő (Quali) Tippek</button>
             <button id="phaseRaceBtn" class="tab-btn btn-sm">Futam (Race) Tippek</button>
+            <button id="phaseFavBtn" class="tab-btn btn-sm">Kedvenc Pilóta Tipp</button>
           </div>
 
           <div id="qualiForm">
@@ -531,8 +687,9 @@
               </div>
             </div>
             <div class="form-row">
-              <label for="qSurpriseSelect">Q3 Meglepetés pilóta (alap 20p × Quali meglepetés odds)</label>
+              <label for="qSurpriseSelect">Q3 Meglepetés pilóta (alap 20p × exponenciális Quali meglepetés odds)</label>
               <select id="qSurpriseSelect"></select>
+              <div id="qSurpriseOddsPreview" class="muted" style="margin-top: 4px;"></div>
             </div>
           </div>
 
@@ -553,7 +710,7 @@
               </div>
             </div>
             <div class="form-row">
-              <label for="rSurpriseSelect">Meglepetés pontszerző (odds × F1-pont^1.25)</label>
+              <label for="rSurpriseSelect">Meglepetés pontszerző (exponenciális odds × F1-pont^1.25)</label>
               <select id="rSurpriseSelect"></select>
               <div id="rSurpriseOddsPreview" class="muted" style="margin-top: 4px;"></div>
             </div>
@@ -577,6 +734,30 @@
             </div>
           </div>
 
+          <div id="favTipForm" class="hidden">
+            <div class="odds-box" id="favDriverAutoFpInfo">
+              Kedvenc pilóta: még nincs kiválasztva.
+            </div>
+            <div class="form-grid-3">
+              <div class="form-row">
+                <label for="favFpPickSelect">FP-átlag helyezés (×1,5)</label>
+                <select id="favFpPickSelect"></select>
+              </div>
+              <div class="form-row">
+                <label for="favQualiPickSelect">Időmérő helyezés (×2)</label>
+                <select id="favQualiPickSelect"></select>
+              </div>
+              <div class="form-row">
+                <label for="favRacePickSelect">Futam helyezés (×3)</label>
+                <select id="favRacePickSelect"></select>
+              </div>
+            </div>
+            <button type="button" id="saveFavTipBtn" class="btn btn-secondary" style="width:100%;">
+              Kedvenc pilóta tipp mentése
+            </button>
+            <div id="favTipStatusMsg" class="status-banner"></div>
+          </div>
+
           <div class="odds-box" id="lockedOddsSummary">
             Rögzített tippszorzók: még nincs mentett tipp erre a futamra.
           </div>
@@ -598,7 +779,7 @@
           <button id="saveFpBtn" class="btn btn-primary btn-sm" style="width: auto;">FP adatok mentése és oddsok frissítése</button>
         </div>
         <p class="muted" style="margin-bottom: 12px;">
-          Ha egy pilóta nem vett részt az edzésen (pl. tartalékpilóta ment helyette FP1-ben, vagy nem ül autóba), válaszd a <strong>Nem ment</strong> opciót — így nem torzítja az erejét és az oddsát. Felső odds-limit nincs.
+          Ha egy pilóta nem vett részt az edzésen (pl. tartalékpilóta ment helyette FP1-ben, vagy nem ül autóba), válaszd a <strong>Nem ment</strong> opciót — így nem torzítja az erejét, az oddsát és a kedvenc pilóta FP-átlagát. Felső odds-limit nincs.
         </p>
         <div id="fpStatusMsg" class="status-banner" style="margin-bottom: 10px;"></div>
         <div style="overflow-x: auto;">
@@ -612,7 +793,7 @@
                 <th>FP2</th>
                 <th>FP3</th>
                 <th>Erő</th>
-                <th>P1 / Leggyorsabb Odds</th>
+                <th>P1 / Meglepetés / FL Odds</th>
               </tr>
             </thead>
             <tbody id="rankingTableBody"></tbody>
@@ -625,11 +806,14 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-title">
-            <span>Közös Ranglista</span>
-            <span class="muted">Élő pontszám</span>
+            <span id="leaderboardHeadingTitle">Rendes Tippek — Ranglista</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="lbModeRegularBtn" class="tab-btn active btn-sm">Rendes tippelés</button>
+              <button type="button" id="lbModeFavBtn" class="tab-btn btn-sm">Kedvenc bajnokság</button>
+            </div>
           </div>
           <table>
-            <thead>
+            <thead id="leaderboardThead">
               <tr>
                 <th>Hely</th>
                 <th>Játékos</th>
@@ -642,7 +826,7 @@
 
         <div class="card" id="adminResultCard">
           <div class="card-title">
-            <span>Hétvégi Eredmény Rögzítése (Top 10 & Pontozás)</span>
+            <span>Hétvégi Eredmény Rögzítése (Top 10 & Kedvenc Pilóta)</span>
           </div>
           <div class="form-row">
             <label for="resultRaceSelect">Futam kiválasztása</label>
@@ -721,6 +905,15 @@
               <input id="resDnfInput" type="number" min="0" max="22" value="3" />
             </div>
           </div>
+
+          <div class="odds-box" style="margin-top: 14px;">
+            <strong class="amber-highlight">Kedvenc pilóta valós eredményei (a kiválasztott futamhoz)</strong>
+            <p class="muted" style="margin-top:4px;">
+              Az FP-átlag automatikusan a pilóta rögzített FP1–FP3 helyezéseiből számítódik (.33 lefelé, .5/.66 felfelé). Itt add meg a pilóták valós időmérős és futambeli helyezését:
+            </p>
+            <div id="adminFavDriverInputs" style="margin-top: 10px;"></div>
+          </div>
+
           <button id="finalizeRaceBtn" class="btn btn-primary">
             Futam lezárása és minden játékos pontjainak kiszámítása
           </button>
@@ -743,6 +936,7 @@
       <div class="tabs" style="margin-bottom: 14px;">
         <button type="button" id="rulesSubGeneralBtn" class="tab-btn active btn-sm">Általános szabályok</button>
         <button type="button" id="rulesSubScoringBtn" class="tab-btn btn-sm">Pontszámítás</button>
+        <button type="button" id="rulesSubFavBtn" class="tab-btn btn-sm">Kedvenc pilóta pontozás</button>
       </div>
 
       <div id="rulesGeneralView" class="grid-2">
@@ -752,13 +946,13 @@
           </div>
           <ul class="rules-list">
             <li>
-              <strong>Fiók és belépés:</strong> Külön <em>Bejelentkezés</em> és <em>Regisztráció</em> fül, valamint a jelszó blokk alatti váltógomb segít az átlépésben. Regisztrációnál foglalt névnél <em>„A felhasználónév már foglalt!”</em>, bejelentkezésnél nem létező névnél <em>„Nincs ilyen felhasználó!”</em> üzenet jelenik meg.
+              <strong>Fiók és végleges kedvenc pilóta:</strong> Regisztrációnál kiválasztható a kedvenc pilóta; ha egy már meglévő fióknál még nincs beállítva, a belépés után felugrik a választóablak, jobb fent pedig piros felkiáltójel villog a név mellett. A kedvenc pilóta <strong>végleges, nem változtatható</strong>.
             </li>
             <li>
-              <strong>Kategóriánkénti oddsok (alsó limit: 1.12x, felső limit nincs):</strong> A futamgyőzelem és pole teljes szorzóval számol, a dobogó (P2/P3) és a meglepetés pontszerző külön súlyozással, a <em>leggyorsabb kör</em> pedig kizárólag a szabadedzések (FP1–FP3) és az időmérő-forma alapján kap szorzót.
+              <strong>Kategóriánkénti oddsok (alsó limit: 1.12x, felső limit nincs):</strong> A futamgyőzelem és pole teljes szorzóval számol, a dobogó (P2/P3) enyhített görbével, a <em>Q3 meglepetés</em> és a <em>meglepetés pontszerző</em> exponenciális görbével (a 14–15. helytől meredeken emelkedve), a <em>leggyorsabb kör</em> pedig kizárólag a szabadedzések (FP1–FP3) és az időmérő-forma alapján kap szorzót.
             </li>
             <li>
-              <strong>Szabadedzések (FP1–FP3) és sprintek:</strong> Ha egy pilóta nem ment az edzésen, a <em>Nem ment</em> opcióval kizárható, így nem torzítja az erejét. A sprint hétvégék a legutóbbi 5 futamban nem érintettek, így azokat a következő szezonra visszük át.
+              <strong>Szabadedzések (FP1–FP3) & kerekítés:</strong> Ha egy pilóta nem ment az edzésen, a <em>Nem ment</em> opcióval kizárható. Az FP-átlagot egész helyezésre kerekítjük: <strong>.33 lefelé</strong>, <strong>.5 és .66 felfelé</strong>.
             </li>
             <li>
               <strong>Odds-rögzítés (Lock):</strong> A <em>Tipp mentése aktuális oddsokkal</em> gombra kattintva az adott pillanatban érvényes szorzók rögzülnek a tippedhez.
@@ -768,7 +962,7 @@
 
         <div class="card">
           <div class="card-title">
-            <span>Pontozási Táblázat</span>
+            <span>Pontozási Táblázat (Rendes Tippek)</span>
           </div>
           <table>
             <thead>
@@ -819,65 +1013,194 @@
         </div>
       </div>
 
-      <div id="rulesScoringView" class="grid-2 hidden">
+      <div id="rulesScoringView" class="grid-1 hidden">
         <div class="card">
           <div class="card-title">
-            <span>Erősorrend és Forma Képletei</span>
+            <span>Pontszámítási Képletek</span>
+            <span class="muted">Erősorrend, Oddsok & Bónuszok</span>
           </div>
 
           <div class="formula-card">
             <div class="formula-title">1. Futamforma pontszám (1× – 5× súlyozás)</div>
-            $$\text{forma\_pontszam} = \frac{\sum_{\text{sorszam}=1}^{n} \bigl(23 - \text{korlatozott\_helyezes}_{\text{sorszam}}\bigr) \cdot \text{sorszam}}{\sum_{\text{sorszam}=1}^{n} \text{sorszam}}$$
+            <div class="math-block">
+              <span class="math-var">forma_pontszám</span>
+              <span>=</span>
+              <div class="math-fraction">
+                <div class="math-num">(23 − helyezés<sub>1</sub>) · 1 + (23 − helyezés<sub>2</sub>) · 2 + … + (23 − helyezés<sub>n</sub>) · n</div>
+                <div class="math-den">1 + 2 + … + n</div>
+              </div>
+            </div>
             <div class="formula-note">
-              A legfrissebb futam kapja a legnagyobb súlyt (például 5 futamnál az 1., 2., 3., 4. és 5. verseny súlya rendre 1×, 2×, 3×, 4× és 5×), ahol $\text{korlatozott\_helyezes} \in [1, 22]$.
+              A legfrissebb futam kapja a legnagyobb súlyt (5 futam esetén az 1., 2., 3., 4. és 5. verseny súlya rendre 1×, 2×, 3×, 4× és 5×), ahol minden helyezés az [1, 22] intervallumba esik.
             </div>
           </div>
 
           <div class="formula-card">
             <div class="formula-title">2. Szabadedzés pontszám (FP1–FP3)</div>
-            $$\text{atlag\_edzes\_helyezes} = \frac{\sum_{\text{edzes}=1}^{\text{edzesek\_szama}} \text{edzes\_helyezes}_{\text{edzes}}}{\text{edzesek\_szama}}$$
-            $$\text{edzes\_pontszam} = 23 - \text{kerekített\_atlag\_edzes\_helyezes}$$
+            <div class="math-block">
+              <span class="math-var">átlag_edzés_helyezés</span>
+              <span>=</span>
+              <div class="math-fraction">
+                <div class="math-num">teljesített_edzés_helyezések_összege</div>
+                <div class="math-den">teljesített_edzések_száma</div>
+              </div>
+            </div>
+            <div class="math-block">
+              <span class="math-var">edzés_pontszám</span>
+              <span>=</span>
+              <span>23 − egyedi_kerekített(átlag_edzés_helyezés)</span>
+            </div>
             <div class="formula-note">
-              Csak a ténylegesen teljesített („Nem ment”-től eltérő) edzések számítanak; ha nincs edzésadat, az érték megegyezik a <code>forma_pontszam</code>-mal.
+              Csak a ténylegesen teljesített („Nem ment”-től eltérő) szabadedzések számítanak; ha nincs edzésadat, az érték megegyezik a <code>forma_pontszám</code>-mal.
             </div>
           </div>
 
-          <div class="formula-card" style="margin-bottom: 0;">
+          <div class="formula-card">
             <div class="formula-title">3. Végső erőpontszám és időmérő-tempó</div>
-            $$\text{ero\_pontszam} = \text{forma\_pontszam} \cdot 0{,}60 + \text{edzes\_pontszam} \cdot 0{,}40$$
-            $$\text{idomero\_tempo} = \text{edzes\_pontszam} \cdot 0{,}65 + \text{forma\_pontszam} \cdot 0{,}35$$
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">
-            <span>Oddsok és Meglepetés Pontszerző Képletei</span>
+            <div class="math-block">
+              <span class="math-var">erő_pontszám</span>
+              <span>=</span>
+              <span>forma_pontszám · 0,60 + edzés_pontszám · 0,40</span>
+            </div>
+            <div class="math-block">
+              <span class="math-var">időmérő_tempó</span>
+              <span>=</span>
+              <span>edzés_pontszám · 0,65 + forma_pontszám · 0,35</span>
+            </div>
           </div>
 
           <div class="formula-card">
             <div class="formula-title">4. Alap futam-odds (felső korlát nélkül)</div>
-            $$\text{pont\_hatrany\_szorzo} = \left(\frac{\text{vezeto\_pontszam} - \text{pilota\_pontszam}}{24}\right)^{1{,}35}$$
-            $$\text{alap\_futam\_odds} = \max\Bigl(1{,}12;\ \bigl(1{,}12 + \text{pont\_hatrany\_szorzo}\bigr) \cdot \bigl(1 + \text{ero\_rangsor\_index} \cdot 0{,}035\bigr)\Bigr)$$
+            <div class="math-block">
+              <span class="math-var">pont_hátrány_szorzó</span>
+              <span>=</span>
+              <span>(</span>
+              <div class="math-fraction">
+                <div class="math-num">listavezető_pontszáma − pilóta_pontszáma</div>
+                <div class="math-den">24</div>
+              </div>
+              <span>)<span class="math-sup">1,35</span></span>
+            </div>
+            <div class="math-block">
+              <span class="math-var">alap_futam_odds</span>
+              <span>=</span>
+              <span>max( 1,12 ; (1,12 + pont_hátrány_szorzó) · (1 + erő_rangsor_index · 0,035) )</span>
+            </div>
             <div class="formula-note">
-              Nincs felső limit: minél nagyobb a pontlemaradás és minél gyengébb az erősorrendi helyezés, annál magasabb a szorzó (pl. Bottas vagy Stroll pontszerzésénél).
+              Felső limit nincs: minél nagyobb a szezonbeli pontlemaradás és minél hátrébb áll a pilóta az erősorrendben, annál magasabb a szorzó.
             </div>
           </div>
 
           <div class="formula-card">
-            <div class="formula-title">5. Leggyorsabb kör odds (FP1–FP3 és időmérő alapú)</div>
-            $$\text{gyors\_kor\_odds} = \max\Bigl(1{,}12;\ 1{,}45 \cdot \bigl(1 + \text{idomero\_rangsor\_index} \cdot 0{,}16\bigr)\Bigr)$$
+            <div class="formula-title">5. Meglepetés pontszerző és Q3 meglepetés odds (exponenciális görbe)</div>
+            <div class="math-block">
+              <span class="math-var">alap_meglepetés_odds</span>
+              <span>=</span>
+              <span>1,12 + 0,18 · (</span>
+              <div class="math-fraction">
+                <div class="math-num">helyezés − 1</div>
+                <div class="math-den">5</div>
+              </div>
+              <span>)<span class="math-sup">1,55</span> + 0,32 · ( max(0 ; helyezés − 13) )<span class="math-sup">2,15</span></span>
+            </div>
             <div class="formula-note">
-              A szezonbeli pontlemaradás helyett az edzés- és időmérő-tempó szerinti sorrend határozza meg.
+              Az élmezőny (1–6. hely) szorzója nagyon alacsony marad (~1.12x – 1.75x), a középmezőny (7–13. hely) enyhén emelkedik (~2.0x – 6.5x), az erősorrend szerinti 14–15. helytől pedig meredeken, exponenciálisan kilő (a mezőny végén 45x – 110x+ fölé).
+            </div>
+          </div>
+
+          <div class="formula-card">
+            <div class="formula-title">6. Leggyorsabb kör odds (FP1–FP3 és időmérő alapú)</div>
+            <div class="math-block">
+              <span class="math-var">leggyorsabb_kör_odds</span>
+              <span>=</span>
+              <span>max( 1,12 ; 1,45 · (1 + időmérő_rangsor_index · 0,16) )</span>
+            </div>
+            <div class="formula-note">
+              A szezonbeli pontállás helyett kizárólag az edzés- és időmérő-tempó szerinti sorrend határozza meg.
             </div>
           </div>
 
           <div class="formula-card" style="margin-bottom: 0;">
-            <div class="formula-title">6. Exponenciális meglepetés pontszerző jutalom</div>
-            $$\text{meglepetes\_pont} = \text{kerekített}\Bigl(\text{rogzitett\_odds} \cdot \bigl(\text{szerzett\_f1\_pont}\bigr)^{1{,}25}\Bigr)$$
+            <div class="formula-title">7. Meglepetés pontszerző jutalompont</div>
+            <div class="math-block">
+              <span class="math-var">meglepetés_jutalompont</span>
+              <span>=</span>
+              <span>kerekített( rögzített_meglepetés_odds · (szerzett_f1_pont)<span class="math-sup">1,25</span> )</span>
+            </div>
             <div class="formula-note">
-              A <code>1.25</code>-ös kitevő miatt a középmezőny mellett a mezőny végéről érkező pontszerzés is kiugróan sok pontot ér.
+              Ha a meglepetésként tippelt pilóta a Top 10-ben végez, a rögzített szorzója a megszerzett F1-pontok 1,25-ös hatványával szorzódik meg.
             </div>
           </div>
+        </div>
+      </div>
+
+      <div id="rulesFavView" class="grid-1 hidden">
+        <div class="card">
+          <div class="card-title">
+            <span>Kedvenc Bajnokság — Pontozási Szabályok</span>
+            <span class="muted">Külön bajnokság & szorzók</span>
+          </div>
+
+          <ul class="rules-list" style="margin-bottom: 14px;">
+            <li>
+              <strong>Alappontok a helyezés-eltérés alapján:</strong> Pontos találat (0 eltérés) = <strong>10 pont</strong>, <strong>±1</strong> helyezés = <strong>5 pont</strong>, <strong>±2</strong> helyezés = <strong>3 pont</strong>, <strong>±3 vagy ±4</strong> helyezés = <strong>1 pont</strong>, 5 vagy több eltérés (vagy hiányzó/DNF érték) = <strong>0 pont</strong>.
+            </li>
+            <li>
+              <strong>Szakaszonkénti szorzók:</strong> Szabadedzés-átlag = <strong>×1,5</strong>, Időmérő = <strong>×2</strong>, Futam = <strong>×3</strong>.
+            </li>
+            <li>
+              <strong>Egyedi FP-átlag kerekítés:</strong> A ténylegesen teljesített szabadedzések átlagát egész helyezésre kerekítjük — ha a tört rész <strong>.33</strong> (vagy kisebb), akkor <strong>lefelé</strong>, ha <strong>.5</strong> vagy <strong>.66</strong> (vagy nagyobb), akkor <strong>felfelé</strong> kerekítünk. Ha pl. az FP1-ben tartalékpilóta ül a kedvenc helyén, az a <em>Nem ment</em> opcióval kizárható, így nem torzít.
+            </li>
+          </ul>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Helyezés-eltérés</th>
+                <th>Alappont</th>
+                <th>FP átlag (×1,5)</th>
+                <th>Időmérő (×2)</th>
+                <th>Futam (×3)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>0 (Pontos)</strong></td>
+                <td>10 p</td>
+                <td><span class="green-highlight">15 p</span></td>
+                <td><span class="green-highlight">20 p</span></td>
+                <td><span class="green-highlight">30 p</span></td>
+              </tr>
+              <tr>
+                <td><strong>±1 helyezés</strong></td>
+                <td>5 p</td>
+                <td><span class="green-highlight">7,5 p</span></td>
+                <td><span class="green-highlight">10 p</span></td>
+                <td><span class="green-highlight">15 p</span></td>
+              </tr>
+              <tr>
+                <td><strong>±2 helyezés</strong></td>
+                <td>3 p</td>
+                <td><span class="green-highlight">4,5 p</span></td>
+                <td><span class="green-highlight">6 p</span></td>
+                <td><span class="green-highlight">9 p</span></td>
+              </tr>
+              <tr>
+                <td><strong>±3 – ±4 helyezés</strong></td>
+                <td>1 p</td>
+                <td><span class="green-highlight">1,5 p</span></td>
+                <td><span class="green-highlight">2 p</span></td>
+                <td><span class="green-highlight">3 p</span></td>
+              </tr>
+              <tr>
+                <td><strong>±5 vagy több</strong></td>
+                <td>0 p</td>
+                <td>0 p</td>
+                <td>0 p</td>
+                <td>0 p</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -904,10 +1227,10 @@
       measurementId: "G-13T6G5ECV7"
     };
 
-    const ADMIN_USERNAME = "Bazsavokxd";
-
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+
+    const ADMIN_USERNAME = "Bazsavokxd";
 
     const F1_POINTS_TABLE = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
 
@@ -940,34 +1263,36 @@
     ];
 
     const DEFAULT_RACES = [
-      { round: 1, name: "Ausztrál Nagydíj", circuit: "Melbourne", date: "Márc. 8.", sprint: false, done: true, result: { pole: null, p1: "RUS", p2: "ANT", p3: "LEC", top10: ["RUS", "ANT", "LEC"], fastest: null, sc: false, dnf: 5 } },
-      { round: 2, name: "Kínai Nagydíj", circuit: "Shanghai", date: "Márc. 15.", sprint: true, done: true, result: { pole: null, p1: "ANT", p2: "RUS", p3: "HAM", top10: ["ANT", "RUS", "HAM"], fastest: null, sc: false, dnf: 7 } },
-      { round: 3, name: "Japán Nagydíj", circuit: "Suzuka", date: "Márc. 29.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "PIA", p3: "LEC", top10: ["ANT", "PIA", "LEC"], fastest: null, sc: false, dnf: 2 } },
-      { round: 4, name: "Miami Nagydíj", circuit: "Miami", date: "Máj. 3.", sprint: true, done: true, result: { pole: null, p1: "ANT", p2: "NOR", p3: "PIA", top10: ["ANT", "NOR", "PIA"], fastest: null, sc: false, dnf: 4 } },
-      { round: 5, name: "Kanadai Nagydíj", circuit: "Montreal", date: "Máj. 24.", sprint: true, done: true, result: { pole: null, p1: "ANT", p2: "HAM", p3: "VER", top10: ["ANT", "HAM", "VER"], fastest: null, sc: false, dnf: 6 } },
-      { round: 6, name: "Monacói Nagydíj", circuit: "Monte-Carlo", date: "Jún. 7.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "HAM", p3: "HAD", top10: ["ANT", "HAM", "HAD"], fastest: null, sc: false, dnf: 7 } },
-      { round: 7, name: "Barcelona–Katalónia Nagydíj", circuit: "Barcelona", date: "Jún. 14.", sprint: false, done: true, result: { pole: null, p1: "HAM", p2: "RUS", p3: "NOR", top10: ["HAM", "RUS", "NOR"], fastest: null, sc: false, dnf: 8 } },
-      { round: 8, name: "Osztrák Nagydíj", circuit: "Spielberg", date: "Jún. 28.", sprint: false, done: true, result: { pole: null, p1: "RUS", p2: "VER", p3: "ANT", top10: ["RUS", "VER", "ANT"], fastest: null, sc: false, dnf: 4 } },
-      { round: 9, name: "Brit Nagydíj", circuit: "Silverstone", date: "Júl. 5.", sprint: true, done: true, result: { pole: null, p1: "LEC", p2: "RUS", p3: "HAM", top10: ["LEC", "RUS", "HAM"], fastest: null, sc: false, dnf: 3 } },
-      { round: 10, name: "Belga Nagydíj", circuit: "Spa", date: "Júl. 19.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "LEC", p3: "VER", top10: ["ANT", "LEC", "VER"], fastest: null, sc: false, dnf: 3 } },
-      { round: 11, name: "Magyar Nagydíj", circuit: "Hungaroring", date: "Júl. 26.", sprint: false, done: true, result: { pole: null, p1: "NOR", p2: "VER", p3: "ANT", top10: ["NOR", "VER", "ANT"], fastest: null, sc: false, dnf: 3 } },
-      { round: 12, name: "Holland Nagydíj", circuit: "Zandvoort", date: "Aug. 23.", sprint: true, done: true, result: { pole: null, p1: "NOR", p2: "ANT", p3: "RUS", top10: ["NOR", "ANT", "RUS"], fastest: null, sc: false, dnf: 6 } },
-      { round: 13, name: "Olasz Nagydíj", circuit: "Monza", date: "Szept. 6.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "RUS", p3: "VER", top10: ["ANT", "RUS", "VER"], fastest: null, sc: false, dnf: 3 } },
-      { round: 14, name: "Spanyol Nagydíj", circuit: "Madrid", date: "Szept. 13.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "VER", p3: "NOR", top10: ["ANT", "VER", "NOR"], fastest: null, sc: false, dnf: 4 } },
-      { round: 15, name: "Azeri Nagydíj", circuit: "Baku", date: "Szept. 26.", sprint: false, done: true, result: { pole: null, p1: "RUS", p2: "VER", p3: "HAD", top10: ["RUS", "VER", "HAD"], fastest: null, sc: false, dnf: 7 } },
-      { round: 16, name: "Bahreini Nagydíj", circuit: "Sepang", date: "Okt. 4.", sprint: false, done: true, result: { pole: null, p1: "VER", p2: "ANT", p3: "HAM", top10: ["VER", "ANT", "HAM"], fastest: null, sc: false, dnf: 3 } },
-      { round: 17, name: "Szingapúri Nagydíj", circuit: "Marina Bay", date: "Okt. 11.", sprint: true, done: true, result: { pole: null, p1: "VER", p2: "LEC", p3: "ANT", top10: ["VER", "LEC", "ANT"], fastest: null, sc: false, dnf: 5 } },
-      { round: 18, name: "Amerikai Nagydíj", circuit: "Austin", date: "Okt. 25.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "LEC", p3: "VER", top10: ["ANT", "LEC", "VER"], fastest: null, sc: false, dnf: 3 } },
-      { round: 19, name: "Mexikóvárosi Nagydíj", circuit: "Mexikóváros", date: "Nov. 1.", sprint: false, done: true, result: { pole: null, p1: "VER", p2: "HAM", p3: "ANT", top10: ["VER", "HAM", "ANT"], fastest: null, sc: false, dnf: 5 } },
-      { round: 20, name: "São Pauló-i Nagydíj", circuit: "Interlagos", date: "Nov. 8.", sprint: false, done: true, result: { pole: null, p1: "NOR", p2: "VER", p3: "HAD", top10: ["NOR", "VER", "HAD"], fastest: null, sc: false, dnf: 2 } },
-      { round: 21, name: "Las Vegas-i Nagydíj", circuit: "Las Vegas", date: "Nov. 21.", sprint: false, done: true, result: { pole: null, p1: "VER", p2: "NOR", p3: "PIA", top10: ["VER", "NOR", "PIA"], fastest: null, sc: false, dnf: 4 } },
-      { round: 22, name: "Katari Nagydíj", circuit: "Lusail", date: "Nov. 29.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "RUS", p3: "PIA", top10: ["ANT", "RUS", "PIA"], fastest: null, sc: false, dnf: 3 } },
-      { round: 23, name: "Abu-Dzabi Nagydíj", circuit: "Yas Marina", date: "Dec. 6.", sprint: false, done: false, result: { pole: null, p1: null, p2: null, p3: null, top10: [], fastest: null, sc: false, dnf: 3 } }
+      { round: 1, name: "Ausztrál Nagydíj", circuit: "Melbourne", date: "Márc. 8.", sprint: false, done: true, result: { pole: null, p1: "RUS", p2: "ANT", p3: "LEC", top10: ["RUS", "ANT", "LEC"], fastest: null, sc: false, dnf: 5, favPositions: {} } },
+      { round: 2, name: "Kínai Nagydíj", circuit: "Shanghai", date: "Márc. 15.", sprint: true, done: true, result: { pole: null, p1: "ANT", p2: "RUS", p3: "HAM", top10: ["ANT", "RUS", "HAM"], fastest: null, sc: false, dnf: 7, favPositions: {} } },
+      { round: 3, name: "Japán Nagydíj", circuit: "Suzuka", date: "Márc. 29.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "PIA", p3: "LEC", top10: ["ANT", "PIA", "LEC"], fastest: null, sc: false, dnf: 2, favPositions: {} } },
+      { round: 4, name: "Miami Nagydíj", circuit: "Miami", date: "Máj. 3.", sprint: true, done: true, result: { pole: null, p1: "ANT", p2: "NOR", p3: "PIA", top10: ["ANT", "NOR", "PIA"], fastest: null, sc: false, dnf: 4, favPositions: {} } },
+      { round: 5, name: "Kanadai Nagydíj", circuit: "Montreal", date: "Máj. 24.", sprint: true, done: true, result: { pole: null, p1: "ANT", p2: "HAM", p3: "VER", top10: ["ANT", "HAM", "VER"], fastest: null, sc: false, dnf: 6, favPositions: {} } },
+      { round: 6, name: "Monacói Nagydíj", circuit: "Monte-Carlo", date: "Jún. 7.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "HAM", p3: "HAD", top10: ["ANT", "HAM", "HAD"], fastest: null, sc: false, dnf: 7, favPositions: {} } },
+      { round: 7, name: "Barcelona–Katalónia Nagydíj", circuit: "Barcelona", date: "Jún. 14.", sprint: false, done: true, result: { pole: null, p1: "HAM", p2: "RUS", p3: "NOR", top10: ["HAM", "RUS", "NOR"], fastest: null, sc: false, dnf: 8, favPositions: {} } },
+      { round: 8, name: "Osztrák Nagydíj", circuit: "Spielberg", date: "Jún. 28.", sprint: false, done: true, result: { pole: null, p1: "RUS", p2: "VER", p3: "ANT", top10: ["RUS", "VER", "ANT"], fastest: null, sc: false, dnf: 4, favPositions: {} } },
+      { round: 9, name: "Brit Nagydíj", circuit: "Silverstone", date: "Júl. 5.", sprint: true, done: true, result: { pole: null, p1: "LEC", p2: "RUS", p3: "HAM", top10: ["LEC", "RUS", "HAM"], fastest: null, sc: false, dnf: 3, favPositions: {} } },
+      { round: 10, name: "Belga Nagydíj", circuit: "Spa", date: "Júl. 19.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "LEC", p3: "VER", top10: ["ANT", "LEC", "VER"], fastest: null, sc: false, dnf: 3, favPositions: {} } },
+      { round: 11, name: "Magyar Nagydíj", circuit: "Hungaroring", date: "Júl. 26.", sprint: false, done: true, result: { pole: null, p1: "NOR", p2: "VER", p3: "ANT", top10: ["NOR", "VER", "ANT"], fastest: null, sc: false, dnf: 3, favPositions: {} } },
+      { round: 12, name: "Holland Nagydíj", circuit: "Zandvoort", date: "Aug. 23.", sprint: true, done: true, result: { pole: null, p1: "NOR", p2: "ANT", p3: "RUS", top10: ["NOR", "ANT", "RUS"], fastest: null, sc: false, dnf: 6, favPositions: {} } },
+      { round: 13, name: "Olasz Nagydíj", circuit: "Monza", date: "Szept. 6.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "RUS", p3: "VER", top10: ["ANT", "RUS", "VER"], fastest: null, sc: false, dnf: 3, favPositions: {} } },
+      { round: 14, name: "Spanyol Nagydíj", circuit: "Madrid", date: "Szept. 13.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "VER", p3: "NOR", top10: ["ANT", "VER", "NOR"], fastest: null, sc: false, dnf: 4, favPositions: {} } },
+      { round: 15, name: "Azeri Nagydíj", circuit: "Baku", date: "Szept. 26.", sprint: false, done: true, result: { pole: null, p1: "RUS", p2: "VER", p3: "HAD", top10: ["RUS", "VER", "HAD"], fastest: null, sc: false, dnf: 7, favPositions: {} } },
+      { round: 16, name: "Bahreini Nagydíj", circuit: "Sepang", date: "Okt. 4.", sprint: false, done: true, result: { pole: null, p1: "VER", p2: "ANT", p3: "HAM", top10: ["VER", "ANT", "HAM"], fastest: null, sc: false, dnf: 3, favPositions: {} } },
+      { round: 17, name: "Szingapúri Nagydíj", circuit: "Marina Bay", date: "Okt. 11.", sprint: true, done: true, result: { pole: null, p1: "VER", p2: "LEC", p3: "ANT", top10: ["VER", "LEC", "ANT"], fastest: null, sc: false, dnf: 5, favPositions: {} } },
+      { round: 18, name: "Amerikai Nagydíj", circuit: "Austin", date: "Okt. 25.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "LEC", p3: "VER", top10: ["ANT", "LEC", "VER"], fastest: null, sc: false, dnf: 3, favPositions: {} } },
+      { round: 19, name: "Mexikóvárosi Nagydíj", circuit: "Mexikóváros", date: "Nov. 1.", sprint: false, done: true, result: { pole: null, p1: "VER", p2: "HAM", p3: "ANT", top10: ["VER", "HAM", "ANT"], fastest: null, sc: false, dnf: 5, favPositions: {} } },
+      { round: 20, name: "São Pauló-i Nagydíj", circuit: "Interlagos", date: "Nov. 8.", sprint: false, done: true, result: { pole: null, p1: "NOR", p2: "VER", p3: "HAD", top10: ["NOR", "VER", "HAD"], fastest: null, sc: false, dnf: 2, favPositions: {} } },
+      { round: 21, name: "Las Vegas-i Nagydíj", circuit: "Las Vegas", date: "Nov. 21.", sprint: false, done: true, result: { pole: null, p1: "VER", p2: "NOR", p3: "PIA", top10: ["VER", "NOR", "PIA"], fastest: null, sc: false, dnf: 4, favPositions: {} } },
+      { round: 22, name: "Katari Nagydíj", circuit: "Lusail", date: "Nov. 29.", sprint: false, done: true, result: { pole: null, p1: "ANT", p2: "RUS", p3: "PIA", top10: ["ANT", "RUS", "PIA"], fastest: null, sc: false, dnf: 3, favPositions: {} } },
+      { round: 23, name: "Abu-Dzabi Nagydíj", circuit: "Yas Marina", date: "Dec. 6.", sprint: false, done: false, result: { pole: null, p1: null, p2: null, p3: null, top10: [], fastest: null, sc: false, dnf: 3, favPositions: {} } }
     ];
 
     let state = {
       username: localStorage.getItem("f1_2026_user") || null,
       authMode: "login",
+      leaderboardMode: "regular",
+      playersLoaded: false,
       drivers: DEFAULT_DRIVERS,
       races: DEFAULT_RACES,
       players: {},
@@ -977,23 +1302,241 @@
 
     const $ = (id) => document.getElementById(id);
 
+    function roundCustomFpAverage(avg) {
+      if (typeof avg !== "number" || Number.isNaN(avg)) return null;
+      const whole = Math.floor(avg);
+      const frac = Number((avg - whole).toFixed(4));
+      if (frac <= 0.34) return whole;
+      return whole + 1;
+    }
+
+    function getDriverFpSummary(driver) {
+      if (!driver) return { avg: null, rounded: null, sessions: [] };
+      const sessions = [
+        { label: "FP1", pos: driver.fp1 },
+        { label: "FP2", pos: driver.fp2 },
+        { label: "FP3", pos: driver.fp3 }
+      ].filter((s) => typeof s.pos === "number" && s.pos >= 1 && s.pos <= 22);
+
+      if (sessions.length === 0) return { avg: null, rounded: null, sessions: [] };
+      const sum = sessions.reduce((acc, s) => acc + s.pos, 0);
+      const avg = Number((sum / sessions.length).toFixed(2));
+      const rounded = roundCustomFpAverage(avg);
+      return { avg, rounded, sessions };
+    }
+
+    function getBaseDiffPoints(diff) {
+      if (typeof diff !== "number" || Number.isNaN(diff) || diff < 0) return 0;
+      if (diff === 0) return 10;
+      if (diff === 1) return 5;
+      if (diff === 2) return 3;
+      if (diff <= 4) return 1;
+      return 0;
+    }
+
+    function computeFavRacePointsForPlayer(player, race) {
+      const favId = player?.favoriteDriver;
+      if (!favId || !race || !race.done || !race.result) return 0;
+      const favTip = player?.favPredictions?.[race.round];
+      if (!favTip) return 0;
+
+      const driverObj = state.drivers.find((d) => d.id === favId);
+      const fpInfo = getDriverFpSummary(driverObj);
+      const actualFp = fpInfo.rounded;
+
+      const res = race.result;
+      const actualPosMap = res.favPositions?.[favId] || {};
+      let actualQuali = typeof actualPosMap.quali === "number" ? actualPosMap.quali : null;
+      let actualRace = typeof actualPosMap.race === "number" ? actualPosMap.race : null;
+
+      if (actualQuali === null) {
+        if (res.pole === favId) actualQuali = 1;
+        else if (res.p2 === favId) actualQuali = 2;
+        else if (res.p3 === favId) actualQuali = 3;
+      }
+
+      if (actualRace === null && Array.isArray(res.top10) && res.top10.length > 0) {
+        const idx = res.top10.indexOf(favId);
+        if (idx !== -1) actualRace = idx + 1;
+      }
+
+      let total = 0;
+      if (typeof favTip.fp === "number" && typeof actualFp === "number") {
+        total += getBaseDiffPoints(Math.abs(favTip.fp - actualFp)) * 1.5;
+      }
+      if (typeof favTip.quali === "number" && typeof actualQuali === "number") {
+        total += getBaseDiffPoints(Math.abs(favTip.quali - actualQuali)) * 2;
+      }
+      if (typeof favTip.race === "number" && typeof actualRace === "number") {
+        total += getBaseDiffPoints(Math.abs(favTip.race - actualRace)) * 3;
+      }
+
+      return Number(total.toFixed(1));
+    }
+
+    function computeFavTotalPoints(player) {
+      if (!player) return 0;
+      let sum = 0;
+      for (const race of state.races) {
+        if (!race.done) continue;
+        sum += computeFavRacePointsForPlayer(player, race);
+      }
+      return Number(sum.toFixed(1));
+    }
+
+    function populateFavSelects() {
+      const optionsHtml = state.drivers.map((d) =>
+        `<option value="${d.id}">${d.name} (${d.id}) — ${d.team}</option>`
+      ).join("");
+
+      const regSel = $("registerFavSelect");
+      const curReg = regSel.value;
+      regSel.innerHTML = `<option value="">-- Válassz kedvenc pilótát --</option>` + optionsHtml;
+      if (curReg) regSel.value = curReg;
+
+      const modalSel = $("favModalSelect");
+      const curModal = modalSel.value;
+      modalSel.innerHTML = `<option value="">-- Válassz kedvenc pilótát --</option>` + optionsHtml;
+      if (curModal) modalSel.value = curModal;
+
+      const posOpts = `<option value="">-- Helyezés --</option>` + Array.from({ length: 22 }, (_, i) =>
+        `<option value="${i + 1}">P${i + 1}</option>`
+      ).join("");
+
+      ["favFpPickSelect", "favQualiPickSelect", "favRacePickSelect"].forEach((id) => {
+        const el = $(id);
+        const prev = el.value;
+        el.innerHTML = posOpts;
+        if (prev) el.value = prev;
+      });
+    }
+
+    function syncFavHeaderAndModal() {
+      if (!state.username || !state.playersLoaded) return;
+      const me = state.players[state.username] || {};
+      const favId = me.favoriteDriver || "";
+      const favDriver = state.drivers.find((d) => d.id === favId);
+
+      $("headerFavDriverLabel").textContent = favDriver ? `${favDriver.name} (${favDriver.id})` : "Nincs kiválasztva";
+      $("userFavPointsLabel").textContent = computeFavTotalPoints(me);
+
+      const missingFav = !favId;
+      $("missingFavBlinkBtn").classList.toggle("hidden", !missingFav);
+
+      if (missingFav) {
+        populateFavSelects();
+        $("favModalError").textContent = "";
+        $("favDriverModal").classList.remove("hidden");
+      } else {
+        $("favDriverModal").classList.add("hidden");
+      }
+    }
+
+    function renderFavTipPanel() {
+      const race = state.races.find((r) => r.round === state.selectedRound) || state.races[state.races.length - 1];
+      const me = state.players[state.username] || {};
+      const favId = me.favoriteDriver || "";
+      const favDriver = state.drivers.find((d) => d.id === favId);
+
+      if (favDriver) {
+        const fpInfo = getDriverFpSummary(favDriver);
+        if (fpInfo.sessions.length > 0) {
+          const sessText = fpInfo.sessions.map((s) => `${s.label}: P${s.pos}`).join(", ");
+          $("favDriverAutoFpInfo").innerHTML = `
+            Kedvenc pilóta (<strong>végleges</strong>): <strong>${favDriver.name} (${favDriver.id})</strong><br/>
+            Teljesített edzések: <strong>${sessText}</strong> • Átlag: <strong>${fpInfo.avg}</strong> → kerekített helyezés: <span class="amber-highlight">P${fpInfo.rounded}</span> (.33 lefelé, .5/.66 felfelé).
+          `;
+        } else {
+          $("favDriverAutoFpInfo").innerHTML = `
+            Kedvenc pilóta (<strong>végleges</strong>): <strong>${favDriver.name} (${favDriver.id})</strong><br/>
+            <span class="muted">Ehhez a futamhoz még nincs rögzített FP adat (a <em>Nem ment</em> edzések automatikusan kimaradnak).</span>
+          `;
+        }
+      } else {
+        $("favDriverAutoFpInfo").innerHTML = `Még nincs beállított kedvenc pilótád. Kattints a jobb fenti villogó <strong>!</strong> gombra a végleges kiválasztáshoz!`;
+      }
+
+      const myFavTip = me.favPredictions?.[race.round] || {};
+      $("favFpPickSelect").value = myFavTip.fp ? String(myFavTip.fp) : "";
+      $("favQualiPickSelect").value = myFavTip.quali ? String(myFavTip.quali) : "";
+      $("favRacePickSelect").value = myFavTip.race ? String(myFavTip.race) : "";
+    }
+
+    function renderAdminFavInputs() {
+      if (!isAdmin()) return;
+      const round = Number($("resultRaceSelect").value || state.selectedRound);
+      const raceObj = state.races.find((r) => r.round === round);
+      const savedFavMap = raceObj?.result?.favPositions || {};
+
+      const uniqueFavIds = Array.from(new Set(
+        Object.values(state.players)
+          .map((p) => p.favoriteDriver)
+          .filter(Boolean)
+      ));
+
+      if (uniqueFavIds.length === 0) {
+        $("adminFavDriverInputs").innerHTML = `<div class="muted">Még egyetlen játékos sem állított be kedvenc pilótát.</div>`;
+        return;
+      }
+
+      const posOpts = `<option value="">-- Helyezés --</option>` + Array.from({ length: 22 }, (_, i) =>
+        `<option value="${i + 1}">P${i + 1}</option>`
+      ).join("");
+
+      $("adminFavDriverInputs").innerHTML = uniqueFavIds.map((drvId) => {
+        const dObj = state.drivers.find((x) => x.id === drvId);
+        const fpInfo = getDriverFpSummary(dObj);
+        const fpText = fpInfo.rounded !== null ? `FP-átlag: P${fpInfo.rounded} (${fpInfo.avg})` : "FP-átlag: -";
+        const cur = savedFavMap[drvId] || {};
+        return `
+          <div style="background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <strong>${dObj ? `${dObj.name} (${dObj.id})` : drvId}</strong>
+              <span class="muted">${fpText}</span>
+            </div>
+            <div class="form-grid-2">
+              <div>
+                <label>Valós Időmérő helyezés</label>
+                <select class="admin-fav-quali" data-drv="${drvId}">${posOpts}</select>
+              </div>
+              <div>
+                <label>Valós Futam helyezés</label>
+                <select class="admin-fav-race" data-drv="${drvId}">${posOpts}</select>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".admin-fav-quali").forEach((sel) => {
+        const drvId = sel.dataset.drv;
+        if (savedFavMap[drvId]?.quali) sel.value = String(savedFavMap[drvId].quali);
+      });
+      document.querySelectorAll(".admin-fav-race").forEach((sel) => {
+        const drvId = sel.dataset.drv;
+        if (savedFavMap[drvId]?.race) sel.value = String(savedFavMap[drvId].race);
+      });
+    }
+
     function setAuthMode(mode) {
       state.authMode = mode === "register" ? "register" : "login";
       const isReg = state.authMode === "register";
 
       $("authHeading").textContent = isReg ? "Regisztráció" : "Bejelentkezés";
       $("authSubtitle").textContent = isReg
-        ? "Hozz létre új fiókot egyedi felhasználónévvel és legalább 4 karakteres jelszóval."
+        ? "Hozz létre új fiókot egyedi felhasználónévvel, legalább 4 karakteres jelszóval és végleges kedvenc pilótával."
         : "Lépj be a meglévő fiókodba a felhasználóneveddel és a jelszavaddal.";
 
       $("authTabLogin").classList.toggle("active", !isReg);
       $("authTabRegister").classList.toggle("active", isReg);
+      $("registerFavBlock").classList.toggle("hidden", !isReg);
       $("joinBtn").textContent = isReg ? "Regisztráció" : "Bejelentkezés";
       $("passwordInput").setAttribute("autocomplete", isReg ? "new-password" : "current-password");
       $("toggleAuthModeBtn").textContent = isReg
         ? "Van már fiókod? Bejelentkezés"
         : "Még nincs fiókod? Regisztráció";
       $("loginError").textContent = "";
+      populateFavSelects();
     }
 
     function isAdmin() {
@@ -1033,10 +1576,9 @@
     }
 
     function computeFpScore(d, fallbackScore = 10) {
-      const fps = [d.fp1, d.fp2, d.fp3].filter((x) => typeof x === "number");
-      if (fps.length === 0) return fallbackScore;
-      const avgFp = fps.reduce((a, b) => a + b, 0) / fps.length;
-      const clampedFp = Math.min(Math.max(Math.round(avgFp), 1), 22);
+      const info = getDriverFpSummary(d);
+      if (info.rounded === null) return fallbackScore;
+      const clampedFp = Math.min(Math.max(info.rounded, 1), 22);
       return 23 - clampedFp;
     }
 
@@ -1066,7 +1608,6 @@
       const maxPts = Math.max(1, ...state.drivers.map((d) => d.seasonPts ?? 0));
       const pts = driver.seasonPts ?? 0;
       const pointDeficit = Math.max(0, maxPts - pts);
-
       const pointMultiplier = Math.pow(pointDeficit / 24, 1.35);
 
       const rankedByPower = [...state.drivers]
@@ -1079,8 +1620,29 @@
       return Number(Math.max(rawOdds, 1.12).toFixed(2));
     }
 
+    function getSurpriseOdds(driverId, mode = "race") {
+      if (!driverId) return 1.12;
+      const ordered = [...state.drivers]
+        .map((d) => ({
+          id: d.id,
+          score: mode === "quali" ? computeQualiPaceScore(d) : computePowerScore(d),
+          pts: d.seasonPts ?? 0
+        }))
+        .sort((a, b) => b.score - a.score || b.pts - a.pts);
+
+      const rank = Math.max(1, ordered.findIndex((x) => x.id === driverId) + 1);
+      const gentleCurve = 0.18 * Math.pow((rank - 1) / 5, 1.55);
+      const steepTail = 0.32 * Math.pow(Math.max(0, rank - 13), 2.15);
+      const raw = 1.12 + gentleCurve + steepTail;
+
+      const scaled = mode === "quali" ? 1.12 + (raw - 1.12) * 0.88 : raw;
+      return Number(Math.max(scaled, 1.12).toFixed(2));
+    }
+
     function getQualiOdds(driverId, role = "pole") {
       if (!driverId) return 1.12;
+      if (role === "surprise") return getSurpriseOdds(driverId, "quali");
+
       const driver = state.drivers.find((d) => d.id === driverId);
       if (!driver) return 1.5;
 
@@ -1096,14 +1658,11 @@
       if (role === "p2" || role === "p3") {
         return Number(Math.max(1.12, 1 + (raw - 1) * 0.68).toFixed(2));
       }
-      if (role === "surprise") {
-        return Number(Math.max(1.12, 1 + (raw - 1) * 0.85).toFixed(2));
-      }
       return Number(Math.max(raw, 1.12).toFixed(2));
     }
 
     function getFastestLapOdds(driverId) {
-      if (!driverId) return 1.12;
+      if (!driverId) return 1.45;
       const driver = state.drivers.find((d) => d.id === driverId);
       if (!driver) return 2.0;
 
@@ -1112,8 +1671,7 @@
         .sort((a, b) => b.score - a.score);
       const idx = Math.max(0, rankedByQuali.findIndex((x) => x.id === driverId));
 
-      const raw = 1.45 * (1 + idx * 0.16);
-      return Number(Math.max(raw, 1.12).toFixed(2));
+      return Number((1.45 * (1 + idx * 0.16)).toFixed(2));
     }
 
     function getMarketOdds(driverId, market = "raceP1") {
@@ -1122,14 +1680,12 @@
       if (market === "qualiPole") return getQualiOdds(driverId, "pole");
       if (market === "qualiP2") return getQualiOdds(driverId, "p2");
       if (market === "qualiP3") return getQualiOdds(driverId, "p3");
-      if (market === "qualiSurprise") return getQualiOdds(driverId, "surprise");
+      if (market === "qualiSurprise") return getSurpriseOdds(driverId, "quali");
+      if (market === "raceSurprise") return getSurpriseOdds(driverId, "race");
 
       const base = getBaseRaceOdds(driverId);
       if (market === "raceP2" || market === "raceP3") {
         return Number(Math.max(1.12, 1 + (base - 1) * 0.45).toFixed(2));
-      }
-      if (market === "raceSurprise") {
-        return Number(Math.max(1.12, 1 + (base - 1) * 0.72).toFixed(2));
       }
       return base;
     }
@@ -1301,7 +1857,6 @@
     }
 
     function populateDriverSelects() {
-      const ranked = getRankedDrivers();
       const selects = [
         "qPoleSelect", "qP2Select", "qP3Select", "qSurpriseSelect",
         "rP1Select", "rP2Select", "rP3Select", "rSurpriseSelect", "rFastestSelect",
@@ -1321,11 +1876,23 @@
         else if (id === "qSurpriseSelect") market = "qualiSurprise";
         else if (id === "rP2Select" || id === "rP3Select") market = "raceP2";
         else if (id === "rSurpriseSelect") market = "raceSurprise";
-        else if (id === "rFastestSelect") market = "fastest";
+        else if (id === "rFastestSelect" || id === "resFastestSelect") market = "fastest";
+        else if (id === "resPoleSelect") market = "qualiPole";
 
-        el.innerHTML = `<option value="">-- Válassz pilótát --</option>` + ranked.map((d) => {
-          const odds = getMarketOdds(d.id, market).toFixed(2);
-          return `<option value="${d.id}">${d.name} (${d.id}) • ${d.seasonPts ?? 0}p • ${odds}x</option>`;
+        const driversSortedByOdds = state.drivers
+          .map((d) => ({
+            ...d,
+            odds: getMarketOdds(d.id, market),
+            power: computePowerScore(d)
+          }))
+          .sort((a, b) =>
+            a.odds - b.odds ||
+            (b.seasonPts ?? 0) - (a.seasonPts ?? 0) ||
+            b.power - a.power
+          );
+
+        el.innerHTML = `<option value="">-- Válassz pilótát --</option>` + driversSortedByOdds.map((d) => {
+          return `<option value="${d.id}">${d.name} (${d.id}) • ${d.seasonPts ?? 0}p • ${d.odds.toFixed(2)}x</option>`;
         }).join("");
         if (currentVal) el.value = currentVal;
       });
@@ -1341,9 +1908,10 @@
     function renderRaceList() {
       const list = $("raceList");
       const myPreds = state.players[state.username]?.predictions || {};
+      const myFavPreds = state.players[state.username]?.favPredictions || {};
       list.innerHTML = state.races.map((r) => {
         const active = r.round === state.selectedRound ? "selected" : "";
-        const hasPick = Boolean(myPreds[r.round]);
+        const hasPick = Boolean(myPreds[r.round] || myFavPreds[r.round]);
         const statusBadge = r.done
           ? `<span class="pill pill-done">Lezárt</span>`
           : `<span class="pill pill-next">Következő</span>`;
@@ -1376,6 +1944,7 @@
       const race = state.races.find((r) => r.round === state.selectedRound) || state.races[state.races.length - 1];
       const allPreds = state.players[state.username]?.predictions || {};
       const myPred = allPreds[race.round];
+      const myFavTip = state.players[state.username]?.favPredictions?.[race.round] || {};
       const locked = myPred?.lockedOdds || {};
 
       const qPole = $("qPoleSelect").value || myPred?.quali?.pole || null;
@@ -1399,8 +1968,13 @@
           return `R${rnd} (${rObj ? rObj.name : "Futam"})`;
         });
 
+      const qSurOdds = (locked.qualiSurprise || getMarketOdds(qSurprise, "qualiSurprise")).toFixed(2);
       const surOdds = (locked.raceSurprise || getMarketOdds(rSurprise, "raceSurprise")).toFixed(2);
       const fastOdds = (locked.fastest || getMarketOdds(rFastest, "fastest")).toFixed(2);
+
+      const favSummary = (myFavTip.fp || myFavTip.quali || myFavTip.race)
+        ? `FP: ${myFavTip.fp ? "P" + myFavTip.fp : "-"} • Quali: ${myFavTip.quali ? "P" + myFavTip.quali : "-"} • Futam: ${myFavTip.race ? "P" + myFavTip.race : "-"}`
+        : "Nincs mentett kedvenc pilóta tipp";
 
       $("myPicksOverview").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1418,7 +1992,7 @@
           </div>
           <div class="pick-chip">
             <span class="k">Q3 Meglepetés</span>
-            <span class="v">${driverLabel(qSurprise)}</span>
+            <span class="v">${driverLabel(qSurprise)} <span class="muted">(${qSurOdds}x)</span></span>
           </div>
           <div class="pick-chip">
             <span class="k">Futam P1</span>
@@ -1436,6 +2010,10 @@
             <span class="k">Leggyorsabb / SC / DNF</span>
             <span class="v">${driverLabel(rFastest)} <span class="muted">(${fastOdds}x)</span> • ${rSc ? "SC: Igen" : "SC: Nem"} • DNF: ${rDnf}</span>
           </div>
+          <div class="pick-chip">
+            <span class="k">Kedvenc pilóta tipp</span>
+            <span class="v">${favSummary}</span>
+          </div>
         </div>
       `;
     }
@@ -1444,6 +2022,11 @@
       const poleVal = $("qPoleSelect").value;
       $("qPoleOddsPreview").textContent = poleVal
         ? `Aktuális Pole odds: ${getMarketOdds(poleVal, "qualiPole").toFixed(2)}x (mentéskor rögzül)`
+        : "";
+
+      const qSurVal = $("qSurpriseSelect").value;
+      $("qSurpriseOddsPreview").textContent = qSurVal
+        ? `Exponenciális Q3 meglepetés odds: ${getMarketOdds(qSurVal, "qualiSurprise").toFixed(2)}x (20p × odds = ${Math.round(20 * getMarketOdds(qSurVal, "qualiSurprise"))}p)`
         : "";
 
       const p1Val = $("rP1Select").value;
@@ -1497,9 +2080,10 @@
         $("lockedOddsSummary").innerHTML = `
           <strong>Rögzített oddsok a tippelésed pillanatából:</strong><br/>
           Pole: <strong>${(locked.qualiPole || 1.12).toFixed(2)}x</strong> •
+          Q3 Meglepetés: <strong>${(locked.qualiSurprise || 1.12).toFixed(2)}x</strong> •
           Futam P1: <strong>${(locked.raceP1 || 1.12).toFixed(2)}x</strong> •
           Meglepetés: <strong>${(locked.raceSurprise || 1.12).toFixed(2)}x</strong> •
-          Gyors kör: <strong>${(locked.fastest || 1.12).toFixed(2)}x</strong>
+          Gyors kör: <strong>${(locked.fastest || 1.45).toFixed(2)}x</strong>
         `;
       } else {
         $("lockedOddsSummary").textContent = "Még nincs mentett tipp erre a futamra. Mentéskor az aktuális oddsok fixálódnak.";
@@ -1535,6 +2119,7 @@
 
       $("rankingTableBody").innerHTML = ranked.map((d, idx) => {
         const p1Odds = getMarketOdds(d.id, "raceP1").toFixed(2);
+        const surOdds = getMarketOdds(d.id, "raceSurprise").toFixed(2);
         const fastOdds = getMarketOdds(d.id, "fastest").toFixed(2);
         return `
           <tr>
@@ -1547,6 +2132,7 @@
             <td>${d.power.toFixed(1)}</td>
             <td>
               <span class="odds-badge">P1: ${p1Odds}x</span>
+              <span class="odds-badge">Megl: ${surOdds}x</span>
               <span class="odds-badge">FL: ${fastOdds}x</span>
             </td>
           </tr>
@@ -1559,16 +2145,61 @@
     function renderLeaderboard() {
       const entries = Object.entries(state.players).map(([name, data]) => ({
         name,
-        points: computePlayerPoints(data)
-      })).sort((a, b) => b.points - a.points);
+        favId: data.favoriteDriver || null,
+        points: computePlayerPoints(data),
+        favPoints: computeFavTotalPoints(data)
+      }));
 
       if (state.username) {
         const me = entries.find((e) => e.name === state.username);
         $("userTotalPointsLabel").textContent = me ? me.points : 0;
+        $("userFavPointsLabel").textContent = me ? me.favPoints : 0;
       }
 
-      $("leaderboardBody").innerHTML = entries.length
-        ? entries.map((e, i) => `
+      $("lbModeRegularBtn").classList.toggle("active", state.leaderboardMode === "regular");
+      $("lbModeFavBtn").classList.toggle("active", state.leaderboardMode === "fav");
+
+      if (state.leaderboardMode === "fav") {
+        const sortedFav = [...entries].sort((a, b) => b.favPoints - a.favPoints || b.points - a.points);
+        $("leaderboardHeadingTitle").textContent = "Kedvenc Bajnokság — Ranglista";
+        $("leaderboardThead").innerHTML = `
+          <tr>
+            <th>Hely</th>
+            <th>Játékos</th>
+            <th>Kedvenc pilóta</th>
+            <th>Pontok</th>
+          </tr>
+        `;
+        $("leaderboardBody").innerHTML = sortedFav.length
+          ? sortedFav.map((e, i) => {
+              const dObj = state.drivers.find((d) => d.id === e.favId);
+              const favText = dObj
+                ? `<span class="team-dot" style="background:${dObj.color}"></span><strong>${dObj.name}</strong> <span class="muted">(${dObj.id})</span>`
+                : `<span class="muted">Nincs megadva</span>`;
+              return `
+                <tr>
+                  <td><strong>#${i + 1}</strong></td>
+                  <td>${e.name} ${e.name === state.username ? `<span class="pill pill-next">Te</span>` : ""}</td>
+                  <td>${favText}</td>
+                  <td><strong class="amber-highlight">${e.favPoints} pont</strong></td>
+                </tr>
+              `;
+            }).join("")
+          : `<tr><td colspan="4" class="muted">Még nincs pontszámmal rendelkező játékos.</td></tr>`;
+        return;
+      }
+
+      const sortedReg = [...entries].sort((a, b) => b.points - a.points);
+      $("leaderboardHeadingTitle").textContent = "Rendes Tippek — Ranglista";
+      $("leaderboardThead").innerHTML = `
+        <tr>
+          <th>Hely</th>
+          <th>Játékos</th>
+          <th>Pontok</th>
+        </tr>
+      `;
+      $("leaderboardBody").innerHTML = sortedReg.length
+        ? sortedReg.map((e, i) => `
             <tr>
               <td><strong>#${i + 1}</strong></td>
               <td>${e.name} ${e.name === state.username ? `<span class="pill pill-next">Te</span>` : ""}</td>
@@ -1579,27 +2210,122 @@
     }
 
     function renderAll() {
+      populateFavSelects();
       populateDriverSelects();
       renderRaceList();
       renderSelectedRaceForm();
+      renderFavTipPanel();
       renderRankingTable();
       renderLeaderboard();
       renderLastRaceTab();
+      renderAdminFavInputs();
+      syncFavHeaderAndModal();
       applyAdminPermissions();
     }
+
+    $("missingFavBlinkBtn").addEventListener("click", () => {
+      populateFavSelects();
+      $("favModalError").textContent = "";
+      $("favDriverModal").classList.remove("hidden");
+    });
+
+    $("lbModeRegularBtn").addEventListener("click", () => {
+      state.leaderboardMode = "regular";
+      renderLeaderboard();
+    });
+
+    $("lbModeFavBtn").addEventListener("click", () => {
+      state.leaderboardMode = "fav";
+      renderLeaderboard();
+    });
+
+    $("saveFavModalBtn").addEventListener("click", async () => {
+      const chosen = $("favModalSelect").value;
+      if (!chosen) {
+        $("favModalError").textContent = "Válassz ki egy pilótát a folytatáshoz!";
+        return;
+      }
+      if (!state.username) return;
+      if (state.players[state.username]?.favoriteDriver) {
+        $("favDriverModal").classList.add("hidden");
+        return;
+      }
+
+      $("saveFavModalBtn").disabled = true;
+      $("favModalError").textContent = "";
+
+      try {
+        await setDoc(doc(db, "f1_2026_players", state.username), {
+          name: state.username,
+          favoriteDriver: chosen
+        }, { merge: true });
+        $("favDriverModal").classList.add("hidden");
+      } catch (err) {
+        console.error(err);
+        $("favModalError").textContent = "Hiba történt a kedvenc pilóta mentésekor.";
+      } finally {
+        $("saveFavModalBtn").disabled = false;
+      }
+    });
+
+    $("saveFavTipBtn").addEventListener("click", async () => {
+      if (!state.username) return;
+      const myFav = state.players[state.username]?.favoriteDriver;
+      if (!myFav) {
+        $("favTipStatusMsg").textContent = "Előbb válaszd ki a végleges kedvenc pilótádat a jobb fenti ! gombra kattintva!";
+        return;
+      }
+
+      const round = state.selectedRound;
+      const fpVal = $("favFpPickSelect").value ? Number($("favFpPickSelect").value) : null;
+      const qualiVal = $("favQualiPickSelect").value ? Number($("favQualiPickSelect").value) : null;
+      const raceVal = $("favRacePickSelect").value ? Number($("favRacePickSelect").value) : null;
+
+      await setDoc(doc(db, "f1_2026_players", state.username), {
+        name: state.username,
+        favPredictions: {
+          [round]: {
+            fp: fpVal,
+            quali: qualiVal,
+            race: raceVal,
+            updatedAt: Date.now()
+          }
+        }
+      }, { merge: true });
+
+      $("favTipStatusMsg").innerHTML = `Kedvenc pilóta tipp mentve (<strong>R${round}</strong>)!`;
+      renderMyPicksOverview();
+    });
+
+    $("resultRaceSelect").addEventListener("change", () => {
+      renderAdminFavInputs();
+    });
 
     $("rulesSubGeneralBtn").addEventListener("click", () => {
       $("rulesSubGeneralBtn").classList.add("active");
       $("rulesSubScoringBtn").classList.remove("active");
+      $("rulesSubFavBtn").classList.remove("active");
       $("rulesGeneralView").classList.remove("hidden");
       $("rulesScoringView").classList.add("hidden");
+      $("rulesFavView").classList.add("hidden");
     });
 
     $("rulesSubScoringBtn").addEventListener("click", () => {
       $("rulesSubScoringBtn").classList.add("active");
       $("rulesSubGeneralBtn").classList.remove("active");
+      $("rulesSubFavBtn").classList.remove("active");
       $("rulesScoringView").classList.remove("hidden");
       $("rulesGeneralView").classList.add("hidden");
+      $("rulesFavView").classList.add("hidden");
+    });
+
+    $("rulesSubFavBtn").addEventListener("click", () => {
+      $("rulesSubFavBtn").classList.add("active");
+      $("rulesSubGeneralBtn").classList.remove("active");
+      $("rulesSubScoringBtn").classList.remove("active");
+      $("rulesFavView").classList.remove("hidden");
+      $("rulesGeneralView").classList.add("hidden");
+      $("rulesScoringView").classList.add("hidden");
     });
 
     $("authTabLogin").addEventListener("click", () => setAuthMode("login"));
@@ -1612,6 +2338,7 @@
       const raw = $("usernameInput").value.trim();
       const cleanName = raw.replace(/[^a-zA-Z0-9_áéíóöőúüűÁÉÍÓÖŐÚÜŰ -]/g, "").trim();
       const password = $("passwordInput").value;
+      const chosenFav = $("registerFavSelect").value;
 
       if (cleanName.length < 2) {
         $("loginError").textContent = "Adj meg legalább 2 karakteres felhasználónevet!";
@@ -1619,6 +2346,10 @@
       }
       if (!password || password.length < 4) {
         $("loginError").textContent = "Adj meg legalább 4 karakteres jelszót!";
+        return;
+      }
+      if (state.authMode === "register" && !chosenFav) {
+        $("loginError").textContent = "Regisztrációhoz kötelező kiválasztani egy kedvenc pilótát!";
         return;
       }
 
@@ -1640,12 +2371,15 @@
           await setDoc(userRef, {
             displayName: cleanName,
             passwordHash: passHash,
+            favoriteDriver: chosenFav,
             createdAt: Date.now()
           });
 
           await setDoc(doc(db, "f1_2026_players", cleanName), {
             name: cleanName,
-            predictions: {}
+            favoriteDriver: chosenFav,
+            predictions: {},
+            favPredictions: {}
           }, { merge: true });
 
           localStorage.setItem("f1_2026_user", cleanName);
@@ -1685,7 +2419,9 @@
     $("logoutBtn").addEventListener("click", () => {
       localStorage.removeItem("f1_2026_user");
       state.username = null;
+      state.playersLoaded = false;
       $("passwordInput").value = "";
+      $("favDriverModal").classList.add("hidden");
       setAuthMode("login");
       $("appScreen").classList.add("hidden");
       $("loginScreen").classList.remove("hidden");
@@ -1719,7 +2455,7 @@
         raceP2: rP2 ? getMarketOdds(rP2, "raceP2") : (existingRoundPred.lockedOdds?.raceP2 || 1.12),
         raceP3: rP3 ? getMarketOdds(rP3, "raceP3") : (existingRoundPred.lockedOdds?.raceP3 || 1.12),
         raceSurprise: rSurprise ? getMarketOdds(rSurprise, "raceSurprise") : (existingRoundPred.lockedOdds?.raceSurprise || 1.12),
-        fastest: rFastest ? getMarketOdds(rFastest, "fastest") : (existingRoundPred.lockedOdds?.fastest || 1.12)
+        fastest: rFastest ? getMarketOdds(rFastest, "fastest") : (existingRoundPred.lockedOdds?.fastest || 1.45)
       };
 
       const playerRef = doc(db, "f1_2026_players", state.username);
@@ -1761,7 +2497,7 @@
         races: state.races
       }, { merge: true });
 
-      $("fpStatusMsg").textContent = "FP adatok elmentve — a 'Nem ment' beállítások mellett az erősorrend és az élő oddsok frissültek!";
+      $("fpStatusMsg").textContent = "FP adatok elmentve — a 'Nem ment' beállítások és az egyedi kerekítés mellett minden frissült!";
     });
 
     $("finalizeRaceBtn").addEventListener("click", async () => {
@@ -1779,6 +2515,18 @@
         $("resP9Select").value,
         $("resP10Select").value
       ].map((v) => v || null);
+
+      const favPositions = {};
+      document.querySelectorAll(".admin-fav-quali").forEach((sel) => {
+        const drvId = sel.dataset.drv;
+        const qVal = sel.value ? Number(sel.value) : null;
+        favPositions[drvId] = { ...(favPositions[drvId] || {}), quali: qVal };
+      });
+      document.querySelectorAll(".admin-fav-race").forEach((sel) => {
+        const drvId = sel.dataset.drv;
+        const rVal = sel.value ? Number(sel.value) : null;
+        favPositions[drvId] = { ...(favPositions[drvId] || {}), race: rVal };
+      });
 
       const updatedDrivers = state.drivers.map((d) => {
         const idx = top10.indexOf(d.id);
@@ -1802,7 +2550,8 @@
             top10,
             fastest: $("resFastestSelect").value || null,
             sc: $("resScSelect").value === "true",
-            dnf: Number($("resDnfInput").value || 0)
+            dnf: Number($("resDnfInput").value || 0),
+            favPositions
           }
         };
       });
@@ -1812,7 +2561,7 @@
         races: updatedRaces
       }, { merge: true });
 
-      $("resultStatusMsg").textContent = `R${round} futam lezárva, a pilóták pontjai és a játékosok pontszámai frissültek!`;
+      $("resultStatusMsg").textContent = `R${round} futam lezárva, a rendes és a kedvenc bajnokság pontjai is frissültek!`;
     });
 
     document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
@@ -1827,21 +2576,20 @@
       });
     });
 
-    $("phaseQualiBtn").addEventListener("click", () => {
-      state.tipPhase = "quali";
-      $("phaseQualiBtn").classList.add("active");
-      $("phaseRaceBtn").classList.remove("active");
-      $("qualiForm").classList.remove("hidden");
-      $("raceForm").classList.add("hidden");
-    });
+    function setTipPhase(phase) {
+      state.tipPhase = phase;
+      $("phaseQualiBtn").classList.toggle("active", phase === "quali");
+      $("phaseRaceBtn").classList.toggle("active", phase === "race");
+      $("phaseFavBtn").classList.toggle("active", phase === "fav");
 
-    $("phaseRaceBtn").addEventListener("click", () => {
-      state.tipPhase = "race";
-      $("phaseRaceBtn").classList.add("active");
-      $("phaseQualiBtn").classList.remove("active");
-      $("raceForm").classList.remove("hidden");
-      $("qualiForm").classList.add("hidden");
-    });
+      $("qualiForm").classList.toggle("hidden", phase !== "quali");
+      $("raceForm").classList.toggle("hidden", phase !== "race");
+      $("favTipForm").classList.toggle("hidden", phase !== "fav");
+    }
+
+    $("phaseQualiBtn").addEventListener("click", () => setTipPhase("quali"));
+    $("phaseRaceBtn").addEventListener("click", () => setTipPhase("race"));
+    $("phaseFavBtn").addEventListener("click", () => setTipPhase("fav"));
 
     [
       "qPoleSelect", "qP2Select", "qP3Select", "qSurpriseSelect",
@@ -1857,6 +2605,7 @@
       $("appScreen").classList.remove("hidden");
       $("currentUserLabel").textContent = state.username;
       applyAdminPermissions();
+      renderAll();
 
       const seasonRef = doc(db, "f1_2026_state", "season");
       const snap = await getDoc(seasonRef);
@@ -1896,6 +2645,7 @@
           map[d.id] = d.data();
         });
         state.players = map;
+        state.playersLoaded = true;
         renderAll();
       });
     }
