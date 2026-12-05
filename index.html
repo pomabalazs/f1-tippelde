@@ -16,6 +16,12 @@
       --accent-soft: rgba(225, 6, 0, 0.16);
       --green: #22c55e;
       --green-soft: rgba(34, 197, 94, 0.16);
+      --yellow: #eab308;
+      --yellow-soft: rgba(234, 179, 8, 0.18);
+      --orange: #f97316;
+      --orange-soft: rgba(249, 115, 22, 0.18);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.18);
       --amber: #f59e0b;
       --amber-soft: rgba(245, 158, 11, 0.16);
       --blue: #38bdf8;
@@ -623,6 +629,51 @@
       font-weight: 800;
     }
 
+    .hit-tip {
+      color: var(--green);
+      font-weight: 800;
+      background: var(--green-soft);
+      padding: 1px 6px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .fav-diff-0 {
+      color: var(--green);
+      font-weight: 800;
+      background: var(--green-soft);
+      padding: 1px 6px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .fav-diff-1 {
+      color: var(--yellow);
+      font-weight: 800;
+      background: var(--yellow-soft);
+      padding: 1px 6px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .fav-diff-2 {
+      color: var(--orange);
+      font-weight: 800;
+      background: var(--orange-soft);
+      padding: 1px 6px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .fav-diff-3-4 {
+      color: var(--red);
+      font-weight: 800;
+      background: var(--red-soft);
+      padding: 1px 6px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
     .amber-highlight {
       color: var(--amber);
       font-weight: 800;
@@ -638,6 +689,102 @@
       font-size: 12px;
       margin-left: 4px;
       margin-bottom: 2px;
+    }
+
+    .race-accordion {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .race-accordion:last-child {
+      margin-bottom: 0;
+    }
+
+    .race-accordion-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-weight: 800;
+      font-size: 14.5px;
+      user-select: none;
+    }
+
+    .race-accordion-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .race-accordion-summary:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .race-accordion-chevron {
+      font-size: 12px;
+      color: var(--muted);
+      transition: transform 0.15s ease;
+    }
+
+    .race-accordion[open] .race-accordion-chevron {
+      transform: rotate(90deg);
+    }
+
+    .race-accordion-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 14px;
+    }
+
+    .player-race-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .player-race-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .player-race-sections {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .player-tip-group {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .player-tip-group-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 3px;
     }
 
     .rules-list {
@@ -734,7 +881,7 @@
     }
 
     .tip-detail-line {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--muted);
       line-height: 1.45;
     }
@@ -1166,7 +1313,7 @@
     <section id="lastRaceTab" class="tab-content hidden">
       <div class="card">
         <div class="card-title">
-          <span id="lastRaceHeading">Legutóbbi futam</span>
+          <span id="lastRaceHeading">Legutóbbi futamok</span>
           <span id="lastRaceBadge" class="pill pill-done"></span>
         </div>
         <div id="lastRaceContent"></div>
@@ -1191,6 +1338,9 @@
             </li>
             <li>
               <strong>Folyamatos szakasz-elszámolás:</strong> A rendes tippek és a kedvenc bajnokság pontjai is azonnal frissülnek, amint az adott tényezőhöz tartozó szakasz (pl. Időmérő, összes szabadedzés, vagy Futam) lezárul vagy rögzítésre kerül.
+            </li>
+            <li>
+              <strong>Tippek láthatósága:</strong> A játékosok nem látják egymás tippjeit az adott etap lezárásáig; lezárás után megjelennek, és zöld kiemelést kapnak a bejött tippek.
             </li>
             <li>
               <strong>Hiányzás / sérülés / betegség:</strong> Ha a kedvenc pilóta az adott hétvégén nem megy (nem indult / kiesett a hétvégéből), arra a futamra <strong>azonnal 0 pontot</strong> kap a tulajdonosa.
@@ -1223,7 +1373,7 @@
               </tr>
               <tr>
                 <td><strong>Q3 Meglepetés</strong></td>
-                <td><span class="green-highlight">20 pont × rögzített Q3 meglepetés odds</span> (plafon: 80x)</td>
+                <td><span class="green-highlight">20 pont × rögzített Q3 meglepetés odds</span> (plafon: 80x, ha bejut a Q3-ba / Top 10-be)</td>
               </tr>
               <tr>
                 <td><strong>Futamgyőztes (P1)</strong></td>
@@ -2059,10 +2209,17 @@
       return null;
     }
 
-    function hasAnyRecordedResultInSession(round, sessionKey) {
+    function hasAnyRecordedResultInSession(round, sessionKey, driverId = null) {
       const data = getRoundSessionData(round);
       const map = data.results?.[sessionKey];
-      if (map && Object.keys(map).length > 0) return true;
+      if (map && typeof map === "object") {
+        if (driverId && Object.prototype.hasOwnProperty.call(map, driverId)) {
+          return true;
+        }
+        if (Object.values(map).some((v) => typeof v === "number" && v >= 1 && v <= 22)) {
+          return true;
+        }
+      }
       const raceObj = state.races.find((r) => r.round === round);
       if (sessionKey === "quali" && raceObj?.result?.pole) return true;
       if (sessionKey === "race" && Array.isArray(raceObj?.result?.top10) && raceObj.result.top10.length > 0) return true;
@@ -2094,6 +2251,7 @@
       const pole = qualiOrder[0] || base.pole || null;
       const qualiP2 = qualiOrder[1] || base.qualiP2 || base.p2 || null;
       const qualiP3 = qualiOrder[2] || base.qualiP3 || base.p3 || null;
+      const qualiTop10 = qualiOrder.slice(0, 10).filter(Boolean);
 
       const top10 = [];
       for (let i = 0; i < 10; i++) {
@@ -2105,6 +2263,7 @@
         pole,
         qualiP2,
         qualiP3,
+        qualiTop10,
         p1: top10[0] || base.p1 || null,
         p2: top10[1] || base.p2 || null,
         p3: top10[2] || base.p3 || null,
@@ -2341,50 +2500,64 @@
       return !hasQuali && !hasRace && !hasFp;
     }
 
+    function getActualFavPositionsForRound(favId, race) {
+      if (!favId || !race) return { fp: null, quali: null, race: null, didNotRun: false };
+      const driverObj = state.drivers.find((d) => d.id === favId);
+      if (isFavDriverDidNotRun(favId, race, driverObj)) {
+        return { fp: null, quali: null, race: null, didNotRun: true };
+      }
+
+      let actualFp = null;
+      if (isPracticeConcluded(race.round, race)) {
+        actualFp = getDriverFpSummaryForRound(driverObj, race.round).rounded;
+      }
+
+      const eff = getEffectiveRaceResult(race) || {};
+      let actualQuali = null;
+      if (isQualiConcluded(race.round, race)) {
+        actualQuali = getSessionPosition(race.round, "quali", favId);
+        if (actualQuali === null) {
+          if (eff.pole === favId) actualQuali = 1;
+          else if (eff.qualiP2 === favId) actualQuali = 2;
+          else if (eff.qualiP3 === favId) actualQuali = 3;
+        }
+      }
+
+      let actualRace = null;
+      if (isRaceSessionConcluded(race.round, race)) {
+        actualRace = getSessionPosition(race.round, "race", favId);
+        if (actualRace === null && Array.isArray(eff.top10) && eff.top10.length > 0) {
+          const idx = eff.top10.indexOf(favId);
+          if (idx !== -1) actualRace = idx + 1;
+        }
+      }
+
+      return { fp: actualFp, quali: actualQuali, race: actualRace, didNotRun: false };
+    }
+
     function computeFavRacePointsForPlayer(player, race) {
       const favId = player?.favoriteDriver;
       if (!favId || !race) return 0;
       const favTip = player?.favPredictions?.[race.round];
       if (!favTip) return 0;
 
-      const driverObj = state.drivers.find((d) => d.id === favId);
-      if (isFavDriverDidNotRun(favId, race, driverObj)) {
+      const actual = getActualFavPositionsForRound(favId, race);
+      if (actual.didNotRun) {
         return 0;
       }
 
       let total = 0;
 
-      if (isPracticeConcluded(race.round, race)) {
-        const fpInfo = getDriverFpSummaryForRound(driverObj, race.round);
-        const actualFp = fpInfo.rounded;
-        if (typeof favTip.fp === "number" && typeof actualFp === "number") {
-          total += getBaseDiffPoints(Math.abs(favTip.fp - actualFp)) * 1.5;
-        }
+      if (typeof favTip.fp === "number" && typeof actual.fp === "number") {
+        total += getBaseDiffPoints(Math.abs(favTip.fp - actual.fp)) * 1.5;
       }
 
-      const eff = getEffectiveRaceResult(race) || {};
-
-      if (isQualiConcluded(race.round, race)) {
-        let actualQuali = getSessionPosition(race.round, "quali", favId);
-        if (actualQuali === null) {
-          if (eff.pole === favId) actualQuali = 1;
-          else if (eff.qualiP2 === favId) actualQuali = 2;
-          else if (eff.qualiP3 === favId) actualQuali = 3;
-        }
-        if (typeof favTip.quali === "number" && typeof actualQuali === "number") {
-          total += getBaseDiffPoints(Math.abs(favTip.quali - actualQuali)) * 2;
-        }
+      if (typeof favTip.quali === "number" && typeof actual.quali === "number") {
+        total += getBaseDiffPoints(Math.abs(favTip.quali - actual.quali)) * 2;
       }
 
-      if (isRaceSessionConcluded(race.round, race)) {
-        let actualRace = getSessionPosition(race.round, "race", favId);
-        if (actualRace === null && Array.isArray(eff.top10) && eff.top10.length > 0) {
-          const idx = eff.top10.indexOf(favId);
-          if (idx !== -1) actualRace = idx + 1;
-        }
-        if (typeof favTip.race === "number" && typeof actualRace === "number") {
-          total += getBaseDiffPoints(Math.abs(favTip.race - actualRace)) * 3;
-        }
+      if (typeof favTip.race === "number" && typeof actual.race === "number") {
+        total += getBaseDiffPoints(Math.abs(favTip.race - actual.race)) * 3;
       }
 
       return Number(total.toFixed(1));
@@ -2690,7 +2863,10 @@
         if (pred.quali?.p3 && res.qualiP3 && pred.quali.p3 === res.qualiP3) {
           pts += Math.round(15 * (locked.qualiP3 || getMarketOdds(pred.quali.p3, "qualiP3")));
         }
-        if (pred.quali?.surprise && res.pole && pred.quali.surprise === res.pole) {
+        const qualiTop10 = Array.isArray(res.qualiTop10) && res.qualiTop10.length > 0
+          ? res.qualiTop10
+          : [res.pole, res.qualiP2, res.qualiP3].filter(Boolean);
+        if (pred.quali?.surprise && qualiTop10.includes(pred.quali.surprise)) {
           pts += Math.round(20 * (locked.qualiSurprise || getMarketOdds(pred.quali.surprise, "qualiSurprise")));
         }
       }
@@ -2740,89 +2916,205 @@
       return total;
     }
 
-    function getLastFinishedRace() {
-      const finished = state.races
-        .filter((r) => r.done || isQualiConcluded(r.round, r) || isRaceSessionConcluded(r.round, r))
-        .sort((a, b) => b.round - a.round);
-      return finished[0] || null;
+    function hasPlayerTipForRace(data, round) {
+      const pred = data?.predictions?.[round];
+      const favTip = data?.favPredictions?.[round];
+      const hasRegular = Boolean(
+        pred && (
+          pred.quali?.pole || pred.quali?.p2 || pred.quali?.p3 || pred.quali?.surprise ||
+          pred.race?.p1 || pred.race?.p2 || pred.race?.p3 || pred.race?.surprise || pred.race?.fastest
+        )
+      );
+      const hasFav = Boolean(
+        favTip && (typeof favTip.fp === "number" || typeof favTip.quali === "number" || typeof favTip.race === "number")
+      );
+      return hasRegular || hasFav;
+    }
+
+    function formatTipVal(text, isHit) {
+      return isHit
+        ? `<span class="hit-tip">${text}</span>`
+        : `<strong>${text}</strong>`;
+    }
+
+    function formatFavPosTip(pickPos, actualPos, didNotRun) {
+      if (typeof pickPos !== "number" || Number.isNaN(pickPos)) {
+        return `<span class="muted">Nem tippelt</span>`;
+      }
+      const label = `P${pickPos}`;
+      if (didNotRun || typeof actualPos !== "number") {
+        return `<strong>${label}</strong>`;
+      }
+      const diff = Math.abs(pickPos - actualPos);
+      if (diff === 0) return `<span class="fav-diff-0">${label}</span>`;
+      if (diff === 1) return `<span class="fav-diff-1">${label}</span>`;
+      if (diff === 2) return `<span class="fav-diff-2">${label}</span>`;
+      if (diff <= 4) return `<span class="fav-diff-3-4">${label}</span>`;
+      return `<strong>${label}</strong>`;
     }
 
     function renderLastRaceTab() {
-      const lastRace = getLastFinishedRace();
-      if (!lastRace) {
-        $("lastRaceHeading").textContent = "Legutóbbi futam";
+      const visiblePlayers = getVisiblePlayerEntries();
+
+      const relevantRaces = state.races
+        .filter((r) => {
+          const hasAnyTip = visiblePlayers.some(([, pData]) => hasPlayerTipForRace(pData, r.round));
+          return hasAnyTip && (r.done || isQualiConcluded(r.round, r) || isRaceSessionConcluded(r.round, r) || getStageLocksForRound(r.round).quali || getStageLocksForRound(r.round).race || getStageLocksForRound(r.round).fav);
+        })
+        .sort((a, b) => b.round - a.round);
+
+      if (relevantRaces.length === 0) {
+        $("lastRaceHeading").textContent = "Legutóbbi futamok";
         $("lastRaceBadge").textContent = "Nincs adat";
         $("lastRaceBadge").className = "pill pill-next";
-        $("lastRaceContent").innerHTML = `<div class="empty-state">Nem volt még élő tipp. Gyere vissza később!</div>`;
+        $("lastRaceContent").innerHTML = `<div class="empty-state">Nem volt még élő vagy lezárt tipp. Gyere vissza később!</div>`;
         return;
       }
 
-      $("lastRaceHeading").textContent = `Legutóbbi futam — R${lastRace.round} ${lastRace.name}`;
-      $("lastRaceBadge").textContent = `${lastRace.circuit} • ${lastRace.date}`;
+      $("lastRaceHeading").textContent = "Legutóbbi futamok";
+      $("lastRaceBadge").textContent = `${relevantRaces.length} futam`;
       $("lastRaceBadge").className = "pill pill-done";
 
-      const rows = getVisiblePlayerEntries()
-        .map(([name, data]) => {
-          const pred = data?.predictions?.[lastRace.round] || null;
-          const hasLiveTip = Boolean(
-            pred && (
-              pred.quali?.pole || pred.quali?.p2 || pred.quali?.p3 || pred.quali?.surprise ||
-              pred.race?.p1 || pred.race?.p2 || pred.race?.p3 || pred.race?.surprise || pred.race?.fastest
-            )
-          );
-          const racePoints = computeRacePointsForPlayer(data, lastRace);
-          const totalPoints = computePlayerPoints(data);
-          return { name, pred, hasLiveTip, racePoints, totalPoints };
-        })
-        .filter((item) => item.hasLiveTip);
+      $("lastRaceContent").innerHTML = relevantRaces.map((race, raceIdx) => {
+        const locks = getStageLocksForRound(race.round);
+        const qualiClosed = Boolean(race.done || locks.quali || isQualiConcluded(race.round, race));
+        const raceClosed = Boolean(race.done || locks.race || isRaceSessionConcluded(race.round, race));
+        const favClosed = Boolean(race.done || locks.fav || (isPracticeConcluded(race.round, race) && qualiClosed && raceClosed));
 
-      if (rows.length === 0) {
-        $("lastRaceContent").innerHTML = `<div class="empty-state">Nem volt még élő tipp. Gyere vissza később!</div>`;
-        return;
-      }
+        const qualiScored = Boolean(race.done || isQualiConcluded(race.round, race));
+        const raceScored = Boolean(race.done || isRaceSessionConcluded(race.round, race));
+        const fullRaceDone = Boolean(race.done);
 
-      rows.sort((a, b) => b.totalPoints - a.totalPoints || b.racePoints - a.racePoints);
+        const eff = getEffectiveRaceResult(race) || {};
+        const qualiTop10 = Array.isArray(eff.qualiTop10) && eff.qualiTop10.length > 0
+          ? eff.qualiTop10
+          : [eff.pole, eff.qualiP2, eff.qualiP3].filter(Boolean);
 
-      $("lastRaceContent").innerHTML = `
-        <div style="overflow-x: auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Hely</th>
-                <th>Játékos</th>
-                <th>Időmérő tippek</th>
-                <th>Futamtippek</th>
-                <th>Futam pont</th>
-                <th>Végső pont</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map((r, idx) => {
-                const q = r.pred?.quali || {};
-                const rc = r.pred?.race || {};
+        const playerRows = visiblePlayers
+          .filter(([, pData]) => hasPlayerTipForRace(pData, race.round))
+          .map(([name, data]) => {
+            const pred = data?.predictions?.[race.round] || {};
+            const favTip = data?.favPredictions?.[race.round] || {};
+            const regularRacePts = computeRacePointsForPlayer(data, race);
+            const favRacePts = computeFavRacePointsForPlayer(data, race);
+            return {
+              name,
+              data,
+              pred,
+              favTip,
+              regularRacePts,
+              favRacePts
+            };
+          })
+          .sort((a, b) => b.regularRacePts - a.regularRacePts || b.favRacePts - a.favRacePts || a.name.localeCompare(b.name, "hu"));
+
+        const statusLabel = race.done
+          ? `<span class="pill pill-done">Lezárt futam</span>`
+          : `<span class="pill pill-next">Folyamatban</span>`;
+
+        return `
+          <details class="race-accordion" ${raceIdx === 0 ? "open" : ""}>
+            <summary class="race-accordion-summary">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span class="race-accordion-chevron">▶</span>
+                <span>R${race.round} • ${race.name}</span>
+                <span class="muted">(${race.circuit} • ${race.date})</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="muted">${playerRows.length} tippelő</span>
+                ${statusLabel}
+              </div>
+            </summary>
+            <div class="race-accordion-body">
+              ${playerRows.map((row, pIdx) => {
+                const isOwn = row.name === state.username;
+                const canSeeQuali = isOwn || qualiClosed;
+                const canSeeRace = isOwn || raceClosed;
+                const canSeeFav = isOwn || favClosed;
+
+                const q = row.pred?.quali || {};
+                const rc = row.pred?.race || {};
+                const favId = row.data?.favoriteDriver || null;
+                const favActual = getActualFavPositionsForRound(favId, race);
+
+                const hitPole = qualiScored && Boolean(q.pole && eff.pole && q.pole === eff.pole);
+                const hitQP2 = qualiScored && Boolean(q.p2 && eff.qualiP2 && q.p2 === eff.qualiP2);
+                const hitQP3 = qualiScored && Boolean(q.p3 && eff.qualiP3 && q.p3 === eff.qualiP3);
+                const hitQSur = qualiScored && Boolean(q.surprise && qualiTop10.includes(q.surprise));
+
+                const hitRP1 = raceScored && Boolean(rc.p1 && eff.p1 && rc.p1 === eff.p1);
+                const hitRP2 = raceScored && Boolean(rc.p2 && eff.p2 && rc.p2 === eff.p2);
+                const hitRP3 = raceScored && Boolean(rc.p3 && eff.p3 && rc.p3 === eff.p3);
+                const hitRSur = raceScored && Boolean(rc.surprise && getEarnedF1Points(eff, rc.surprise) > 0);
+                const hitFastest = fullRaceDone && Boolean(rc.fastest && eff.fastest && rc.fastest === eff.fastest);
+                const hitSc = fullRaceDone && typeof rc.sc === "boolean" && rc.sc === eff.sc;
+                const hitDnf = fullRaceDone && typeof rc.dnf === "number" && typeof eff.dnf === "number" && rc.dnf === eff.dnf;
+
+                const qualiHtml = canSeeQuali
+                  ? `
+                    <div class="tip-detail-line">Pole: ${formatTipVal(driverLabel(q.pole), hitPole)}</div>
+                    <div class="tip-detail-line">Időmérő P2: ${formatTipVal(driverLabel(q.p2), hitQP2)}</div>
+                    <div class="tip-detail-line">Időmérő P3: ${formatTipVal(driverLabel(q.p3), hitQP3)}</div>
+                    <div class="tip-detail-line">Q3 meglepetés: ${formatTipVal(driverLabel(q.surprise), hitQSur)}</div>
+                  `
+                  : `<div class="tip-detail-line">🔒 Lezárás után látható</div>`;
+
+                const raceHtml = canSeeRace
+                  ? `
+                    <div class="tip-detail-line">Futam P1: ${formatTipVal(driverLabel(rc.p1), hitRP1)}</div>
+                    <div class="tip-detail-line">Futam P2: ${formatTipVal(driverLabel(rc.p2), hitRP2)}</div>
+                    <div class="tip-detail-line">Futam P3: ${formatTipVal(driverLabel(rc.p3), hitRP3)}</div>
+                    <div class="tip-detail-line">Meglepetés pontszerző: ${formatTipVal(driverLabel(rc.surprise), hitRSur)}</div>
+                    <div class="tip-detail-line">Leggyorsabb kör: ${formatTipVal(driverLabel(rc.fastest), hitFastest)}</div>
+                    <div class="tip-detail-line">Safety Car: ${formatTipVal(rc.sc ? "Igen" : "Nem", hitSc)}</div>
+                    <div class="tip-detail-line">Kiesők (DNF): ${formatTipVal(rc.dnf ?? "-", hitDnf)}</div>
+                  `
+                  : `<div class="tip-detail-line">🔒 Lezárás után látható</div>`;
+
+                const favHtml = canSeeFav
+                  ? `
+                    <div class="tip-detail-line">Kedvenc pilóta: <strong>${driverLabel(favId)}</strong></div>
+                    <div class="tip-detail-line">FP-átlag helyezés: ${formatFavPosTip(row.favTip.fp, favActual.fp, favActual.didNotRun)}</div>
+                    <div class="tip-detail-line">Időmérő helyezés: ${formatFavPosTip(row.favTip.quali, favActual.quali, favActual.didNotRun)}</div>
+                    <div class="tip-detail-line">Futam helyezés: ${formatFavPosTip(row.favTip.race, favActual.race, favActual.didNotRun)}</div>
+                  `
+                  : `<div class="tip-detail-line">🔒 Lezárás után látható</div>`;
+
                 return `
-                  <tr>
-                    <td><strong>#${idx + 1}</strong></td>
-                    <td><strong>${r.name}</strong> ${r.name === state.username ? `<span class="pill pill-next">Te</span>` : ""}</td>
-                    <td>
-                      <div class="tip-detail-line">Pole: <strong>${driverLabel(q.pole)}</strong></div>
-                      <div class="tip-detail-line">P2 / P3: <strong>${driverLabel(q.p2)}</strong> / <strong>${driverLabel(q.p3)}</strong></div>
-                      <div class="tip-detail-line">Q3 meglepetés: <strong>${driverLabel(q.surprise)}</strong></div>
-                    </td>
-                    <td>
-                      <div class="tip-detail-line">P1 / P2 / P3: <strong>${driverLabel(rc.p1)}</strong> / <strong>${driverLabel(rc.p2)}</strong> / <strong>${driverLabel(rc.p3)}</strong></div>
-                      <div class="tip-detail-line">Meglepetés: <strong>${driverLabel(rc.surprise)}</strong> • Gyors kör: <strong>${driverLabel(rc.fastest)}</strong></div>
-                      <div class="tip-detail-line">SC: <strong>${rc.sc ? "Igen" : "Nem"}</strong> • DNF: <strong>${rc.dnf ?? "-"}</strong></div>
-                    </td>
-                    <td><span class="green-highlight">+${r.racePoints} pont</span></td>
-                    <td><strong>${r.totalPoints} pont</strong></td>
-                  </tr>
+                  <div class="player-race-card">
+                    <div class="player-race-header">
+                      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span class="pill pill-next">#${pIdx + 1} hely</span>
+                        <strong style="font-size:15px;">${row.name}</strong>
+                        ${isOwn ? `<span class="pill pill-done">Te</span>` : ""}
+                      </div>
+                      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <span class="user-pill" style="padding:4px 10px; font-size:12px;">🏆 Rendes: <span class="green-highlight">+${row.regularRacePts} pont</span></span>
+                        <span class="user-pill" style="padding:4px 10px; font-size:12px;">⭐ Kedvenc: <span class="amber-highlight">+${row.favRacePts} pont</span></span>
+                      </div>
+                    </div>
+
+                    <div class="player-race-sections">
+                      <div class="player-tip-group">
+                        <div class="player-tip-group-title">Időmérő tippek</div>
+                        ${qualiHtml}
+                      </div>
+                      <div class="player-tip-group">
+                        <div class="player-tip-group-title">Futamtippek</div>
+                        ${raceHtml}
+                      </div>
+                      <div class="player-tip-group">
+                        <div class="player-tip-group-title">Kedvenc pilóta tipp</div>
+                        ${favHtml}
+                      </div>
+                    </div>
+                  </div>
                 `;
               }).join("")}
-            </tbody>
-          </table>
-        </div>
-      `;
+            </div>
+          </details>
+        `;
+      }).join("");
     }
 
     function populateDriverSelects() {
@@ -3022,7 +3314,7 @@
 
       const qSurVal = $("qSurpriseSelect").value;
       $("qSurpriseOddsPreview").textContent = qSurVal
-        ? `Pontszerző kategória odds: ${getMarketOdds(qSurVal, "qualiSurprise").toFixed(2)}x (20p × odds = ${Math.round(20 * getMarketOdds(qSurVal, "qualiSurprise"))}p)`
+        ? `Pontszerző kategória odds: ${getMarketOdds(qSurVal, "qualiSurprise").toFixed(2)}x (20p × odds = ${Math.round(20 * getMarketOdds(qSurVal, "qualiSurprise"))}p, ha bejut a Q3-ba)`
         : "";
 
       const p1Val = $("rP1Select").value;
@@ -3088,15 +3380,14 @@
 
     function renderSessionPosCell(round, sessionKey, driverId, admin) {
       const val = getSessionPosition(round, sessionKey, driverId);
-      const hasRecorded = hasAnyRecordedResultInSession(round, sessionKey);
+      const hasRecorded = hasAnyRecordedResultInSession(round, sessionKey, driverId);
       const locked = isSessionLocked(round, sessionKey);
 
       if (!admin) {
-        if (!hasRecorded && val === null) {
-          return `<span class="muted" style="font-size:14px; font-weight:700;">-</span>`;
-        }
         if (val === null) {
-          return `<span class="muted">Nem ment</span>`;
+          return (hasRecorded || locked)
+            ? `<span class="muted">Nem ment</span>`
+            : `<span class="muted" style="font-size:14px; font-weight:700;">-</span>`;
         }
         return `<strong>P${val}</strong>`;
       }
